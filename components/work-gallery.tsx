@@ -1,0 +1,113 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { useState } from "react";
+import { getProductById } from "@/data/products";
+import {
+  work,
+  workCategoryLabels,
+  type WorkCategory,
+} from "@/data/work";
+
+type Filter = WorkCategory | "all";
+
+/*
+  The filter lives in the browser because it is a view preference, not a
+  page: clicking a chip should not reload the page or lose the scroll
+  position. Everything else on the site stays server-rendered.
+*/
+const filters: { value: Filter; label: string }[] = [
+  { value: "all", label: "All work" },
+  ...(Object.keys(workCategoryLabels) as WorkCategory[]).map((value) => ({
+    value,
+    label: workCategoryLabels[value],
+  })),
+];
+
+export default function WorkGallery() {
+  const [filter, setFilter] = useState<Filter>("all");
+
+  const visible =
+    filter === "all" ? work : work.filter((item) => item.category === filter);
+
+  return (
+    <div>
+      <div className="flex flex-wrap gap-2" role="group" aria-label="Filter work by sector">
+        {filters.map((option) => {
+          const active = option.value === filter;
+          return (
+            <button
+              key={option.value}
+              type="button"
+              onClick={() => setFilter(option.value)}
+              aria-pressed={active}
+              className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
+                active
+                  ? "border-brand-900 bg-brand-900 text-white"
+                  : "border-line bg-card text-ink-600 hover:border-brand-500 hover:text-heading"
+              }`}
+            >
+              {option.label}
+            </button>
+          );
+        })}
+      </div>
+
+      <p aria-live="polite" className="mt-4 text-xs text-ink-400">
+        Showing {visible.length} {visible.length === 1 ? "project" : "projects"}
+      </p>
+
+      <div className="mt-6 grid gap-6 md:grid-cols-2">
+        {visible.map((item) => (
+          <article
+            key={item.slug}
+            className="group overflow-hidden rounded-3xl border border-line bg-card transition-shadow hover:shadow-xl hover:shadow-brand-950/5"
+          >
+            <div className="relative aspect-[16/10] overflow-hidden bg-surface">
+              <Image
+                src={item.image}
+                alt={item.alt}
+                fill
+                sizes="(max-width: 768px) 100vw, 50vw"
+                className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+              />
+              <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-800 backdrop-blur">
+                {workCategoryLabels[item.category]}
+              </span>
+            </div>
+
+            <div className="p-6">
+              <h2 className="text-xl font-bold tracking-tight text-heading">
+                {item.title}
+              </h2>
+              <p className="mt-1 text-sm font-medium text-accent-600">
+                {item.outcome}
+              </p>
+              <p className="mt-3 text-sm leading-relaxed text-ink-600">
+                {item.description}
+              </p>
+
+              <ul className="mt-5 flex flex-wrap gap-2">
+                {item.products.map((id) => {
+                  const product = getProductById(id);
+                  if (product === undefined) return null;
+                  return (
+                    <li key={id}>
+                      <Link
+                        href={`/products/${id}`}
+                        className="inline-block rounded-full border border-line px-3 py-1 text-xs font-medium text-ink-600 transition-colors hover:border-brand-500 hover:text-heading"
+                      >
+                        {product.name}
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          </article>
+        ))}
+      </div>
+    </div>
+  );
+}
