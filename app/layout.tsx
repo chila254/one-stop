@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Geist } from "next/font/google";
 import "./globals.css";
 import Analytics from "@/components/analytics";
+import { QuoteBasketProvider } from "@/components/quote-basket";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
 import WhatsAppFloat from "@/components/whatsapp-float";
@@ -98,9 +99,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
             __html: JSON.stringify(localBusinessSchema),
           }}
         />
-        <SiteHeader />
-        <main className="flex-1">{children}</main>
-        <SiteFooter />
+        <QuoteBasketProvider>
+          <SiteHeader />
+          <main className="flex-1">{children}</main>
+          <SiteFooter />
+        </QuoteBasketProvider>
         <WhatsAppFloat />
         <Analytics />
       </body>

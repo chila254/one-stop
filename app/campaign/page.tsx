@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import AddToQuoteButton from "@/components/add-to-quote-button";
 import MediaVideo from "@/components/media-video";
 import QuoteForm from "@/components/quote-form";
 import { formatPrice, getProductById, type Product } from "@/data/products";
@@ -197,12 +198,15 @@ export default function CampaignPage() {
                         : "Ask us"}
                     </td>
                     <td className="px-5 py-4 text-right">
-                      <Link
-                        href={`/products/${product.id}`}
-                        className="font-semibold text-accent-600 hover:text-heading"
-                      >
-                        Details →
-                      </Link>
+                      <span className="inline-flex items-center gap-3">
+                        <AddToQuoteButton product={product} />
+                        <Link
+                          href={`/products/${product.id}`}
+                          className="font-semibold text-accent-600 hover:text-heading"
+                        >
+                          Details →
+                        </Link>
+                      </span>
                     </td>
                   </tr>
                 ))}

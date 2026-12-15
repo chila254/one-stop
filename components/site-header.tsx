@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import MobileNav from "@/components/mobile-nav";
+import { QuoteBasketButton } from "@/components/quote-basket";
 import { navLinks } from "@/components/nav-links";
 import ThemeToggle from "@/components/theme-toggle";
 import { site } from "@/data/site";
@@ -38,6 +39,7 @@ export default function SiteHeader() {
         </nav>
 
         <div className="flex items-center gap-2">
+          <QuoteBasketButton />
           <ThemeToggle />
           <Link
             href="/quote"

@@ -3,6 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
+import AddToQuoteButton from "@/components/add-to-quote-button";
 import ProductCard from "@/components/product-card";
 import QuoteForm from "@/components/quote-form";
 import {
@@ -206,7 +207,8 @@ async function ProductDetail({ params }: ProductPageProps) {
                 ))}
               </dl>
 
-              <div className="mt-8 flex flex-wrap gap-3">
+              <div className="mt-8 flex flex-wrap items-center gap-3">
+                <AddToQuoteButton product={product} />
                 <Link
                   href="/#contact"
                   className="rounded-full bg-brand-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
