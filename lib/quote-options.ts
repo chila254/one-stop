@@ -1,5 +1,9 @@
 import { site } from "@/data/site";
-import type { Product } from "@/data/products";
+import {
+  categoryLabels,
+  getProductById,
+  type Product,
+} from "@/data/products";
 
 /*
   Shared vocabulary for the quote basket and the structured quote fields.
@@ -231,4 +235,74 @@ export function unitRange(product: Product): [number, number] | null {
 }
 
 export const KSH = (value: number) => `Ksh ${Math.round(value).toLocaleString()}`;
+
+/*
+  Indicative basket totals from unitRange(), shared by the basket drawer
+  and the estimator so the two never disagree. Quote-only lines cannot be
+  totalled and are counted separately.
+*/
+export function basketTotals(lines: BasketLine[]): {
+  low: number;
+  high: number;
+  pricedCount: number;
+  quoteOnlyCount: number;
+} {
+  let low = 0;
+  let high = 0;
+  let pricedCount = 0;
+  let quoteOnlyCount = 0;
+  for (const line of lines) {
+    const product = getProductById(line.productId);
+    if (product === undefined) continue;
+    const range = unitRange(product);
+    if (range === null) {
+      quoteOnlyCount += 1;
+      continue;
+    }
+    pricedCount += 1;
+    low += range[0] * line.quantity;
+    high += range[1] * line.quantity;
+  }
+  return { low, high, pricedCount, quoteOnlyCount };
+}
+
+/*
+  Extra search words per product: the occasions buyers actually type
+  ("rally", "uniform", "giveaway") rarely appear verbatim in the
+  catalogue copy, so each line carries its own vocabulary.
+*/
+export const PRODUCT_SEARCH_TERMS: Record<string, string> = {
+  caps: "rally campaign giveaway field day promotion headwear",
+  "sun-visors": "rally outdoor event sun shade campaign",
+  "bucket-hats": "field day promotion campaign outdoor event",
+  "t-shirts": "uniform polo staff rally campaign branding shirt team",
+  hoodies: "staff uniform giveaway volunteers warm winter team",
+  jerseys: "team sports tournament sponsor football match",
+  "reflector-jackets": "hi-vis safety security field night reflective vest",
+  "half-jackets": "uniform staff guards drivers jacket team",
+  aprons: "hospitality restaurant salon supermarket promo staff uniform kitchen",
+  lessos: "campaign community rally women groups events dera",
+  wristbands: "event giveaway rally entry conference festival",
+  keyholders: "corporate gift giveaway keyring branding",
+  "tote-bags": "event giveaway retail shopping conference bag carry",
+  "drawstring-bags": "gym school giveaway sports bag drawstring",
+  bandanas: "rally fun run event campaign headscarf",
+  parasols: "outdoor activation campaign shade umbrella stand event",
+  umbrellas: "corporate gift rainy season activation umbrella outdoor",
+  "vehicle-branding": "fleet van wrap signage advert vehicle car stickers",
+  "street-poles": "roadside junction advertising banner pole signage",
+};
+
+/** Everything a catalogue search should match against, lowercased. */
+export function productSearchText(product: Product): string {
+  return [
+    product.name,
+    product.summary,
+    product.detail,
+    categoryLabels[product.category],
+    PRODUCT_SEARCH_TERMS[product.id] ?? "",
+  ]
+    .join(" ")
+    .toLowerCase();
+}
 

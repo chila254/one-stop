@@ -13,6 +13,7 @@ import {
 import { formatPrice, getProductById, type Product } from "@/data/products";
 import {
   KSH,
+  basketTotals,
   defaultQuantity,
   quantityStep,
   quantityUnit,
@@ -40,6 +41,8 @@ type BasketContextValue = {
   openBasket: () => void;
   closeBasket: () => void;
   addProduct: (product: Product) => void;
+  /** Adds a whole kit (e.g. every product in a portfolio job) in one update. */
+  addKit: (products: Product[]) => void;
   updateLine: (productId: string, patch: Partial<BasketLine>) => void;
   removeLine: (productId: string) => void;
   clearBasket: () => void;
@@ -229,6 +232,26 @@ export function QuoteBasketProvider({
     setIsOpen(true);
   }, []);
 
+  const addKit = useCallback((kitProducts: Product[]) => {
+    if (kitProducts.length === 0) return;
+    setLines((current) => {
+      const next = [...current];
+      for (const product of kitProducts) {
+        const index = next.findIndex((line) => line.productId === product.id);
+        if (index === -1) {
+          next.push(newLine(product));
+        } else {
+          next[index] = {
+            ...next[index],
+            quantity: next[index].quantity + defaultQuantity(product),
+          };
+        }
+      }
+      return next;
+    });
+    setIsOpen(true);
+  }, []);
+
   const updateLine = useCallback(
     (productId: string, patch: Partial<BasketLine>) => {
       setLines((current) =>
@@ -260,12 +283,13 @@ export function QuoteBasketProvider({
       openBasket: () => setIsOpen(true),
       closeBasket: () => setIsOpen(false),
       addProduct,
+      addKit,
       updateLine,
       removeLine,
       clearBasket,
       setDetails,
     }),
-    [lines, details, isOpen, addProduct, updateLine, removeLine, clearBasket, setDetails],
+    [lines, details, isOpen, addProduct, addKit, updateLine, removeLine, clearBasket, setDetails],
   );
 
   return (
@@ -331,21 +355,10 @@ function BasketDrawer() {
     };
   }, [isOpen, closeBasket]);
 
-  const { low, high, pricedCount } = useMemo(() => {
-    let lowTotal = 0;
-    let highTotal = 0;
-    let priced = 0;
-    for (const line of lines) {
-      const product = getProductById(line.productId);
-      if (product === undefined) continue;
-      const range = unitRange(product);
-      if (range === null) continue;
-      priced += 1;
-      lowTotal += range[0] * line.quantity;
-      highTotal += range[1] * line.quantity;
-    }
-    return { low: lowTotal, high: highTotal, pricedCount: priced };
-  }, [lines]);
+  const { low, high, pricedCount } = useMemo(
+    () => basketTotals(lines),
+    [lines],
+  );
 
   if (!isOpen) return null;
 

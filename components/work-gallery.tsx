@@ -3,7 +3,8 @@
 import Image from "next/image";
 import Link from "next/link";
 import { useEffect, useState } from "react";
-import { getProductById } from "@/data/products";
+import { useQuoteBasket } from "@/components/quote-basket";
+import { getProductById, type Product } from "@/data/products";
 import {
   work,
   workCategoryLabels,
@@ -27,6 +28,7 @@ const filters: { value: Filter; label: string }[] = [
 ];
 
 export default function WorkGallery() {
+  const { addKit } = useQuoteBasket();
   const [filter, setFilter] = useState<Filter>("all");
   /* The photo open in the lightbox, or null when it is closed. */
   const [zoom, setZoom] = useState<WorkItem | null>(null);
@@ -127,6 +129,28 @@ export default function WorkGallery() {
                   );
                 })}
               </ul>
+
+              <div className="mt-5 flex flex-wrap items-center gap-3 border-t border-line pt-4">
+                <button
+                  type="button"
+                  aria-label={`Order this kit: add the ${item.products.length} products from ${item.title} to your quote basket`}
+                  onClick={() =>
+                    addKit(
+                      item.products
+                        .map((id) => getProductById(id))
+                        .filter((product): product is Product => product !== undefined),
+                    )
+                  }
+                  className="rounded-full bg-accent-500 px-5 py-2.5 text-xs font-semibold text-brand-950 transition-colors hover:bg-accent-400"
+                >
+                  Order this kit
+                </button>
+                <p className="text-xs leading-relaxed text-ink-400">
+                  Adds {item.products.length}{" "}
+                  {item.products.length === 1 ? "line" : "lines"} at minimum
+                  quantities — adjust sizes and quantities in the basket.
+                </p>
+              </div>
             </div>
           </article>
         ))}

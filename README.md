@@ -18,9 +18,9 @@ npm run lint
 | Path | What it does |
 | --- | --- |
 | `/` | Home: sectors, featured products, recent work, process |
-| `/products` | Catalogue, filterable by category |
+| `/products` | Catalogue with search, priced/quote-only filter, and price sorting |
 | `/products/[slug]` | One product, with photo, price range and quote form |
-| `/work` | Portfolio gallery, filterable by sector |
+| `/work` | Portfolio gallery, filterable by sector; each job can be added to the quote basket as a kit |
 | `/quote` | Quote form plus instant estimate |
 | `/campaign` | Campaign profile, with the PDF download |
 

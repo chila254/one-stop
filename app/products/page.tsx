@@ -1,13 +1,8 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import ProductCard from "@/components/product-card";
+import ProductCatalogue from "@/components/product-catalogue";
 import QuoteForm from "@/components/quote-form";
-import {
-  categoryLabels,
-  filterByCategory,
-  products,
-  type ProductCategory,
-} from "@/data/products";
+import { products } from "@/data/products";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -16,14 +11,6 @@ export const metadata: Metadata = {
     "Printed caps, t-shirts, hoodies, lessos, tote bags, vehicle branding and street poles — with indicative prices and minimum quantities.",
   alternates: { canonical: "/products" },
 };
-
-const categoryOrder: ProductCategory[] = [
-  "apparel",
-  "headwear",
-  "accessories",
-  "outdoor",
-  "vehicle",
-];
 
 export default function ProductsPage() {
   return (
@@ -49,40 +36,7 @@ export default function ProductsPage() {
       </section>
 
       <section className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
-        <nav aria-label="Categories" className="flex flex-wrap gap-2">
-          {categoryOrder.map((category) => (
-            <a
-              key={category}
-              href={`#${category}`}
-              className="rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-500 hover:text-heading"
-            >
-              {categoryLabels[category]}
-            </a>
-          ))}
-        </nav>
-
-        {categoryOrder.map((category) => {
-          const items = filterByCategory(category);
-          if (items.length === 0) return null;
-
-          return (
-            <div key={category} id={category} className="scroll-mt-24 pt-12">
-              <div className="flex items-baseline justify-between border-b border-line pb-3">
-                <h2 className="text-2xl font-light tracking-tight text-heading">
-                  {categoryLabels[category]}
-                </h2>
-                <p className="text-xs text-ink-400">
-                  {items.length} {items.length === 1 ? "line" : "lines"}
-                </p>
-              </div>
-              <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                {items.map((product) => (
-                  <ProductCard key={product.id} product={product} />
-                ))}
-              </div>
-            </div>
-          );
-        })}
+        <ProductCatalogue />
 
         <div className="mt-16 grid gap-8 rounded-3xl bg-card p-6 sm:p-8 lg:grid-cols-[1fr_1fr] lg:items-start">
           <div>
