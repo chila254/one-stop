@@ -37,7 +37,7 @@ Photos live in `public/products/`, `public/work/` and `public/downloads/`.
 
 ## Artwork uploads
 
-The quote form sends the file to Vercel Blob, then puts the link in the WhatsApp message. On a phone it uses the share sheet instead, so WhatsApp gets the file itself.
+The quote form sends the file to Vercel Blob, then puts the link in the WhatsApp message.
 
 - `app/api/artwork-upload/route.ts` — checks the file type and the 25 MB limit before it allows an upload.
 - `lib/artwork-upload.ts` — browser side.

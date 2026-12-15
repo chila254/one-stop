@@ -86,32 +86,6 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
     on phones, and a real link also works before React has hydrated — the
     server already rendered it with a valid default message.
   */
-  /*
-    A wa.me link can only carry text — it cannot carry a file. The browser can:
-    the Web Share API hands the real file to the phone's share sheet, where the
-    visitor picks WhatsApp and the artwork arrives as an attachment.
-
-    Where that is not supported (most desktop browsers), the file is uploaded
-    to Vercel Blob as soon as it is picked, and the message carries the link.
-  */
-  function canShareFile(file: File): boolean {
-    return (
-      typeof navigator !== "undefined" &&
-      typeof navigator.canShare === "function" &&
-      navigator.canShare({ files: [file] })
-    );
-  }
-
-  async function shareArtwork(file: File) {
-    try {
-      await navigator.share({ files: [file], text: buildMessage(), title: "Quote request" });
-    } catch (shareError) {
-      if (shareError instanceof Error && shareError.name === "AbortError") return;
-      setError("Your browser could not attach the file. Attach it in the chat instead.");
-      window.location.assign(link);
-    }
-  }
-
   async function startUpload(file: File) {
     const run = ++uploadRun.current;
     setProgress(0);
@@ -157,14 +131,13 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
       return;
     }
     clearArtwork();
-    const picked = { name: file.name, size: file.size, file };
-    setArtwork(picked);
-    /* Phones share the file itself on send; computers upload it now so the
-       visitor sees it finish before they press the button. */
-    if (!canShareFile(file)) void startUpload(file);
+    setArtwork({ name: file.name, size: file.size, file });
+    /* Upload at once, on every device, so the visitor sees it finish before
+       they press the button. */
+    void startUpload(file);
   }
 
-  async function send() {
+  function send() {
     if (belowMinimum) {
       setError(
         `The minimum order for ${selected.name} is ${minQuantity.toLocaleString()} pieces.`,
@@ -180,12 +153,6 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
       return;
     }
 
-    if (canShareFile(artwork.file)) {
-      setError("");
-      await shareArtwork(artwork.file);
-      return;
-    }
-
     if (artworkUrl === "") {
       setError("Wait for the upload to finish, or attach the file in the chat.");
       return;
@@ -197,7 +164,7 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!uploading) void send();
+    if (!uploading) send();
   }
 
   const statusText =
@@ -209,7 +176,7 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
           ? "Uploaded ✓ Link will be added to your message."
           : uploadFailed
             ? "Upload failed."
-            : "Attached on send — your phone will open the share sheet.";
+            : "Waiting to upload…";
 
   return (
     <form
@@ -300,9 +267,8 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
           />
         </label>
 
-        {/* The file never sits on our site: the phone shares it straight into
-            WhatsApp, or the browser uploads it to Vercel Blob and the message
-            carries the link. */}
+        {/* The file never sits on our site: the browser uploads it to Vercel
+            Blob and the WhatsApp message carries the link. */}
         <div className="sm:col-span-2">
           <span className="text-sm font-medium text-ink-600">Artwork (optional)</span>
 
@@ -399,9 +365,8 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
           </div>
 
           <p className="mt-1.5 text-xs leading-relaxed text-ink-400">
-            Logo, proof or reference, up to 25MB. On a phone the button opens
-            your share sheet with the file attached. On a computer the file is
-            stored for us and the link goes into your message.
+            Logo, proof or reference, up to 25MB. The file is stored for us
+            and the link goes into your WhatsApp message.
           </p>
 
           {artwork === null && (
@@ -431,7 +396,7 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
           /* Every click goes through send(), so the upload can finish first.
              Before hydration the plain href still works. */
           event.preventDefault();
-          if (!uploading) void send();
+          if (!uploading) send();
         }}
         aria-disabled={belowMinimum || uploading}
         aria-busy={uploading}
