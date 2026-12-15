@@ -17,8 +17,16 @@ import { upload } from "@vercel/blob/client";
 /** Keep in step with the limit in app/api/artwork-upload/route.ts. */
 export const ARTWORK_MAX_BYTES = 25 * 1024 * 1024;
 
+type UploadOptions = {
+  /** Called as the file travels, with a whole number from 0 to 100. */
+  onProgress?: (percent: number) => void;
+};
+
 /** Sends one file to Vercel Blob and returns its public link. */
-export async function uploadArtwork(file: File): Promise<string> {
+export async function uploadArtwork(
+  file: File,
+  options: UploadOptions = {},
+): Promise<string> {
   try {
     const blob = await upload(`artwork/${Date.now()}-${file.name}`, file, {
       access: "public",
@@ -26,12 +34,15 @@ export async function uploadArtwork(file: File): Promise<string> {
       /* Big print files go up in parts, so a dropped connection only costs
          one part instead of the whole file. */
       multipart: file.size > 4 * 1024 * 1024,
+      onUploadProgress: ({ percentage }) => {
+        options.onProgress?.(Math.round(percentage));
+      },
     });
     return blob.url;
   } catch (uploadError) {
     console.warn("Artwork upload failed:", uploadError);
     throw new Error(
-      "The upload did not finish. Attach the file in the chat instead.",
+      "The upload did not finish. Try again, or attach the file in the chat instead.",
     );
   }
 }

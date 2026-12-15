@@ -21,6 +21,11 @@ type QuoteFormProps = {
   className?: string;
 };
 
+function formatSize(bytes: number): string {
+  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
+  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
+}
+
 export default function QuoteForm({ productId, className = "" }: QuoteFormProps) {
   const initialProduct =
     products.find((product) => product.id === productId) ?? products[0];
@@ -32,9 +37,15 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
-  const [uploading, setUploading] = useState(false);
-  const [artwork, setArtwork] = useState<{ name: string; file: File } | null>(null);
+  const [artwork, setArtwork] = useState<{ name: string; size: number; file: File } | null>(null);
+  const [artworkUrl, setArtworkUrl] = useState("");
+  const [progress, setProgress] = useState<number | null>(null);
+  const [uploadFailed, setUploadFailed] = useState(false);
+  const [linkText, setLinkText] = useState("");
+  const [dragging, setDragging] = useState(false);
   const fileInput = useRef<HTMLInputElement>(null);
+  /** Counts picks, so a slow upload from an old file cannot overwrite a new one. */
+  const uploadRun = useRef(0);
 
   const selected = products.find((product) => product.id === selectedId) ?? products[0];
   const minimum = selected.minimumQuantity;
@@ -42,19 +53,26 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
      that have one, then any number above it. Quote-only lines start at 1. */
   const minQuantity = minimum ?? 1;
   const belowMinimum = Number(quantity) < minQuantity;
+  const uploading = progress !== null;
 
-  function buildMessage(artworkUrl?: string) {
+  function buildMessage(uploadLink?: string) {
+    const finalLink = uploadLink ?? artworkUrl;
+    const artworkLine =
+      artwork !== null
+        ? finalLink !== ""
+          ? `Artwork: ${finalLink}`
+          : `Artwork attached: ${artwork.name}`
+        : linkText.trim() !== ""
+          ? `Artwork link: ${linkText.trim()}`
+          : undefined;
+
     return [
       "Quote request — One Stop Garments",
       `Product: ${selected.name} (${formatPrice(selected)})`,
       `Quantity: ${Number(quantity).toLocaleString()} pieces`,
       name.trim() !== "" ? `Name / company: ${name.trim()}` : undefined,
       notes.trim() !== "" ? `Details: ${notes.trim()}` : undefined,
-      artwork !== null
-        ? artworkUrl !== undefined
-          ? `Artwork: ${artworkUrl}`
-          : `Artwork attached: ${artwork.name}`
-        : undefined,
+      artworkLine,
     ]
       .filter((line): line is string => line !== undefined)
       .join("\n");
@@ -73,9 +91,8 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
     the Web Share API hands the real file to the phone's share sheet, where the
     visitor picks WhatsApp and the artwork arrives as an attachment.
 
-    Where that is not supported (most desktop browsers), the link still opens
-    the chat with the request written out, and the note under the button says
-    to attach the file there.
+    Where that is not supported (most desktop browsers), the file is uploaded
+    to Vercel Blob as soon as it is picked, and the message carries the link.
   */
   function canShareFile(file: File): boolean {
     return (
@@ -95,13 +112,58 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
     }
   }
 
-  /*
-    One path for both the button and the Enter key:
-      1. a file the phone can share — hand it to the share sheet, so WhatsApp
-         receives it as an attachment;
-      2. otherwise upload it and add the link to the message;
-      3. no file, or no upload configured — plain text link.
-  */
+  async function startUpload(file: File) {
+    const run = ++uploadRun.current;
+    setProgress(0);
+    setUploadFailed(false);
+    setArtworkUrl("");
+    setError("");
+    try {
+      const url = await uploadArtwork(file, {
+        onProgress: (percent) => {
+          if (uploadRun.current === run) setProgress(percent);
+        },
+      });
+      if (uploadRun.current !== run) return;
+      setArtworkUrl(url);
+      setProgress(null);
+    } catch (uploadError) {
+      if (uploadRun.current !== run) return;
+      setProgress(null);
+      setUploadFailed(true);
+      setError(
+        uploadError instanceof Error
+          ? uploadError.message
+          : "The upload did not finish. Attach the file in the chat instead.",
+      );
+    }
+  }
+
+  function clearArtwork() {
+    uploadRun.current += 1;
+    setArtwork(null);
+    setArtworkUrl("");
+    setProgress(null);
+    setUploadFailed(false);
+    setError("");
+    if (fileInput.current !== null) fileInput.current.value = "";
+  }
+
+  function pickFile(file: File | undefined) {
+    if (file === undefined) return;
+    if (file.size > ARTWORK_MAX_BYTES) {
+      clearArtwork();
+      setError("That file is over 25MB — send it in the chat or share a link.");
+      return;
+    }
+    clearArtwork();
+    const picked = { name: file.name, size: file.size, file };
+    setArtwork(picked);
+    /* Phones share the file itself on send; computers upload it now so the
+       visitor sees it finish before they press the button. */
+    if (!canShareFile(file)) void startUpload(file);
+  }
+
   async function send() {
     if (belowMinimum) {
       setError(
@@ -109,6 +171,8 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
       );
       return;
     }
+
+    if (uploading) return;
 
     if (artwork === null) {
       setError("");
@@ -122,25 +186,30 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
       return;
     }
 
-    setError("");
-    setUploading(true);
-    try {
-      const url = await uploadArtwork(artwork.file);
-      window.location.assign(whatsappLink(buildMessage(url)));
-    } catch (uploadError) {
-      setError(
-        uploadError instanceof Error
-          ? uploadError.message
-          : "The upload did not finish. Attach the file in the chat instead.",
-      );
-      setUploading(false);
+    if (artworkUrl === "") {
+      setError("Wait for the upload to finish, or attach the file in the chat.");
+      return;
     }
+
+    setError("");
+    window.location.assign(whatsappLink(buildMessage(artworkUrl)));
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!uploading) void send();
   }
+
+  const statusText =
+    artwork === null
+      ? ""
+      : progress !== null
+        ? `Uploading to secure storage… ${progress}%`
+        : artworkUrl !== ""
+          ? "Uploaded ✓ Link will be added to your message."
+          : uploadFailed
+            ? "Upload failed."
+            : "Attached on send — your phone will open the share sheet.";
 
   return (
     <form
@@ -236,46 +305,120 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
             carries the link. */}
         <div className="sm:col-span-2">
           <span className="text-sm font-medium text-ink-600">Artwork (optional)</span>
-          <div className="mt-1.5 flex flex-wrap items-center gap-3 rounded-xl border border-dashed border-line bg-surface px-4 py-3">
+
+          <div
+            onDragOver={(event) => {
+              event.preventDefault();
+              setDragging(true);
+            }}
+            onDragLeave={() => setDragging(false)}
+            onDrop={(event) => {
+              event.preventDefault();
+              setDragging(false);
+              pickFile(event.dataTransfer.files?.[0]);
+            }}
+            className={`mt-1.5 rounded-2xl border border-dashed px-4 py-4 transition-colors ${
+              dragging
+                ? "border-brand-500 bg-surface ring-2 ring-brand-500/20"
+                : "border-line bg-surface"
+            }`}
+          >
+            {artwork === null ? (
+              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
+                <label
+                  htmlFor="artwork-file"
+                  className="cursor-pointer rounded-full bg-brand-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-800"
+                >
+                  Choose file
+                </label>
+                <span className="text-xs text-ink-400">
+                  or drag and drop it here — PDF, AI, EPS, SVG, PNG, JPG, ZIP
+                </span>
+              </div>
+            ) : (
+              <div>
+                <div className="flex items-center justify-between gap-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-medium text-heading">
+                      {artwork.name}
+                    </p>
+                    <p className="text-xs text-ink-400">{formatSize(artwork.size)}</p>
+                  </div>
+                  <div className="flex shrink-0 items-center gap-3">
+                    {uploadFailed && (
+                      <button
+                        type="button"
+                        onClick={() => void startUpload(artwork.file)}
+                        className="rounded-full bg-brand-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-800"
+                      >
+                        Retry
+                      </button>
+                    )}
+                    <button
+                      type="button"
+                      onClick={clearArtwork}
+                      className="text-xs font-medium text-ink-400 underline underline-offset-2 hover:text-heading"
+                    >
+                      Remove
+                    </button>
+                  </div>
+                </div>
+
+                {progress !== null && (
+                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-line">
+                    <div
+                      className="h-full rounded-full bg-brand-600 transition-[width] duration-200"
+                      style={{ width: `${progress}%` }}
+                    />
+                  </div>
+                )}
+
+                <p
+                  aria-live="polite"
+                  className={`mt-2 text-xs font-medium ${
+                    uploadFailed
+                      ? "text-red-600"
+                      : artworkUrl !== ""
+                        ? "text-green-700"
+                        : "text-ink-600"
+                  }`}
+                >
+                  {statusText}
+                </p>
+              </div>
+            )}
+
             <input
               ref={fileInput}
+              id="artwork-file"
               type="file"
               accept=".pdf,.ai,.eps,.svg,.png,.jpg,.jpeg,.webp,.zip"
-              onChange={(event) => {
-                const file = event.target.files?.[0];
-                if (file === undefined) {
-                  setArtwork(null);
-                  return;
-                }
-                if (file.size > ARTWORK_MAX_BYTES) {
-                  setArtwork(null);
-                  event.target.value = "";
-                  setError("That file is over 25MB — send it in the chat or share a link.");
-                  return;
-                }
-                setArtwork({ name: file.name, file });
-                setError("");
-              }}
-              className="max-w-full text-xs text-ink-600 file:mr-3 file:rounded-full file:border-0 file:bg-brand-900 file:px-3 file:py-1.5 file:text-xs file:font-semibold file:text-white"
+              onChange={(event) => pickFile(event.target.files?.[0])}
+              className="sr-only"
             />
-            {artwork !== null && (
-              <button
-                type="button"
-                onClick={() => {
-                  setArtwork(null);
-                  if (fileInput.current !== null) fileInput.current.value = "";
-                }}
-                className="text-xs font-medium text-ink-400 underline underline-offset-2 hover:text-heading"
-              >
-                Remove
-              </button>
-            )}
           </div>
-          <span className="mt-1.5 block text-xs leading-relaxed text-ink-400">
+
+          <p className="mt-1.5 text-xs leading-relaxed text-ink-400">
             Logo, proof or reference, up to 25MB. On a phone the button opens
-            your share sheet with the file attached. On a computer we upload it
-            and add the link to your message.
-          </span>
+            your share sheet with the file attached. On a computer the file is
+            stored for us and the link goes into your message.
+          </p>
+
+          {artwork === null && (
+            <label className="mt-3 block">
+              <span className="text-xs font-medium text-ink-600">
+                Or paste a link to the file (Google Drive, WeTransfer)
+              </span>
+              <input
+                type="url"
+                inputMode="url"
+                value={linkText}
+                onChange={(event) => setLinkText(event.target.value)}
+                placeholder="https://…"
+                className="mt-1.5 w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none"
+              />
+            </label>
+          )}
         </div>
       </div>
 
@@ -300,7 +443,7 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
               : "bg-accent-500 text-brand-950 hover:bg-accent-400"
         }`}
       >
-        {uploading ? "Uploading artwork…" : "Send on WhatsApp"}
+        {uploading ? `Uploading artwork… ${progress}%` : "Send on WhatsApp"}
       </a>
 
       {error !== "" && (
