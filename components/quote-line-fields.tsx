@@ -67,13 +67,13 @@ export default function QuoteLineFields({
     <div className="grid gap-4 sm:grid-cols-2">
       <label className="block">
         <span className="text-sm font-medium text-ink-600">
-          Quantity ({quantityUnit(product)})
+          Quantity ({quantityUnit()})
         </span>
         <input
           id={`${idPrefix}-quantity`}
           type="number"
           min={minimum}
-          step={quantityStep(product)}
+          step={quantityStep()}
           required
           aria-invalid={belowMinimum}
           value={line.quantity || ""}
@@ -90,16 +90,12 @@ export default function QuoteLineFields({
         />
         <span className="mt-1.5 block text-xs text-ink-400">
           {product.minimumQuantity !== undefined
-            ? `From ${minimum.toLocaleString()} ${quantityUnit(product)} upwards`
-            : quantityUnit(product) === "pieces"
-              ? "No fixed minimum — ask us"
-              : product.id === "vehicle-branding"
-                ? "Square metres of panel area — measure one side of the vehicle"
-                : "Poles for the agreed rental period"}
+            ? `From ${minimum.toLocaleString()} ${quantityUnit()} upwards`
+            : "No fixed minimum — ask us"}
         </span>
         {belowMinimum && (
           <span className="mt-1 block text-xs font-medium text-red-600">
-            Enter at least {minimum.toLocaleString()} {quantityUnit(product)}
+            Enter at least {minimum.toLocaleString()} {quantityUnit()}
           </span>
         )}
       </label>

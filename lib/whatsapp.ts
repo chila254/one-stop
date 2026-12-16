@@ -8,7 +8,7 @@ import { site } from "@/data/site";
   floating button, the quote flow and the product pages all dial the same
   number, and changing it once in data/site.ts updates all of them.
 */
-export const whatsappNumber = site.phones[2].replace(/\D/g, "");
+export const whatsappNumber = site.phones[0].replace(/\D/g, "");
 
 /** Builds a click-to-chat link with the message already typed in. */
 export function whatsappLink(message: string): string {

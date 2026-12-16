@@ -163,7 +163,7 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
       const product = getProductById(line.productId);
       if (product === undefined) return [];
       const rows = [
-        `${index + 1}. ${product.name} (${formatPrice(product)}) — ${line.quantity.toLocaleString()} ${quantityUnit(product)}`,
+        `${index + 1}. ${product.name} (${formatPrice(product)}) — ${line.quantity.toLocaleString()} ${quantityUnit()}`,
         ...describeLine(line, product).map((row) => `   ${row}`),
       ];
       return rows;
@@ -205,7 +205,7 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
       if (product === undefined) continue;
       if (line.quantity < minimumQuantity(product)) {
         setError(
-          `The minimum order for ${product.name} is ${minimumQuantity(product).toLocaleString()} ${quantityUnit(product)}.`,
+          `The minimum order for ${product.name} is ${minimumQuantity(product).toLocaleString()} ${quantityUnit()}.`,
         );
         return false;
       }

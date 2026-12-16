@@ -8,7 +8,7 @@ import { site } from "@/data/site";
 export const metadata: Metadata = {
   title: "Catalogue & Prices | One Stop Garments",
   description:
-    "Printed caps, t-shirts, hoodies, lessos, tote bags, vehicle branding and street poles — with indicative prices and minimum quantities.",
+    "Corporate shirts, suits, dresses, jackets and Maasai fleece, safety reflector jackets, overalls, dust coats, rain coats, scrubs, school, hotel and cabin crew uniforms, polyester caps, T-shirts, lesos, bandanas, head wraps and tote bags.",
   alternates: { canonical: "/products" },
 };
 
@@ -16,12 +16,14 @@ export default function ProductsPage() {
   return (
     <>
       <section className="bg-brand-950 text-white">
-        <div className="mx-auto max-w-6xl px-5 pb-16 pt-20 sm:pt-24">
-          <p className="text-xs font-semibold uppercase tracking-[0.22em] text-accent-500">
+        <div className="mx-auto max-w-7xl px-5 pb-16 pt-20 sm:px-6 sm:pt-24">
+          <p className="inline-flex items-center gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-accent-400">
+            <span className="h-px w-7 bg-accent-400" aria-hidden />
             The catalogue
           </p>
-          <h1 className="mt-4 max-w-3xl text-[clamp(2.2rem,5vw,3.8rem)] font-light leading-[1.02] tracking-tight">
-            {products.length} lines, <em className="font-serif italic text-accent-500">priced up front.</em>
+          <h1 className="mt-6 max-w-4xl text-[clamp(2.4rem,5.5vw,4.4rem)] font-light leading-[1.0] tracking-[-0.02em]">
+            {products.length} lines,{" "}
+            <em className="font-serif font-normal italic text-accent-400">made to order.</em>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-100/80">
             Indicative prices from our current rate card, with minimum order
@@ -35,7 +37,7 @@ export default function ProductsPage() {
         </div>
       </section>
 
-      <section className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+      <section className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20">
         <ProductCatalogue />
 
         <div className="mt-16 grid gap-8 rounded-3xl bg-card p-6 sm:p-8 lg:grid-cols-[1fr_1fr] lg:items-start">

@@ -311,7 +311,7 @@ export function QuoteBasketButton({ className = "" }: { className?: string }) {
         count > 0 ? `Open quote basket, ${count} item${count === 1 ? "" : "s"}` : "Open quote basket"
       }
       title="Quote basket"
-      className={`relative flex size-11 shrink-0 items-center justify-center rounded-full border border-line text-heading transition-colors hover:border-brand-500 ${className}`}
+      className={`relative flex size-11 shrink-0 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-white/50 hover:bg-white/5 hover:text-white ${className}`}
     >
       <svg
         aria-hidden="true"
@@ -409,8 +409,8 @@ function BasketDrawer() {
           {lines.length === 0 ? (
             <div>
               <p className="text-sm leading-relaxed text-ink-600">
-                Nothing here yet. Add products from the catalogue — caps,
-                tees, lessos, vehicle branding — and send them as one quote
+                Nothing here yet. Add products from the catalogue — shirts,
+                caps, uniforms, tote bags — and send them as one quote
                 instead of five separate messages.
               </p>
               <Link
@@ -450,12 +450,12 @@ function BasketDrawer() {
                     <div className="mt-3 flex items-end gap-3">
                       <label className="block">
                         <span className="text-xs font-medium text-ink-600">
-                          Quantity ({quantityUnit(product)})
+                          Quantity ({quantityUnit()})
                         </span>
                         <input
                           type="number"
                           min={product.minimumQuantity ?? 1}
-                          step={quantityStep(product)}
+                          step={quantityStep()}
                           value={line.quantity}
                           aria-label={`Quantity of ${product.name}`}
                           onChange={(event) => {

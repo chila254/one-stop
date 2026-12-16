@@ -88,14 +88,14 @@ export default function WorkGallery() {
               type="button"
               onClick={() => setZoom(item)}
               aria-label={`Enlarge photo: ${item.title}`}
-              className="relative block aspect-[16/10] w-full cursor-zoom-in overflow-hidden bg-surface"
+              className="relative block aspect-[16/10] w-full cursor-zoom-in overflow-hidden bg-brand-950"
             >
               <Image
                 src={item.image}
                 alt={item.alt}
                 fill
                 sizes="(max-width: 768px) 100vw, 50vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-[1.03]"
+                className="object-contain transition-opacity duration-700 group-hover:opacity-90"
               />
               <span className="absolute left-4 top-4 rounded-full bg-white/90 px-3 py-1 text-[10px] font-semibold uppercase tracking-[0.14em] text-brand-800 backdrop-blur">
                 {workCategoryLabels[item.category]}
@@ -182,7 +182,7 @@ export default function WorkGallery() {
                 alt={zoom.alt}
                 fill
                 sizes="(max-width: 1024px) 100vw, 900px"
-                className="object-cover"
+                className="object-contain"
               />
             </div>
             <figcaption className="px-5 py-4">

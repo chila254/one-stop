@@ -19,17 +19,14 @@ import { whatsappLink } from "@/lib/whatsapp";
   exact lines (per-line ranges plus a total, using the same unitRange()
   and basketTotals() helpers as the basket drawer, so the two never
   disagree). With an empty basket it falls back to the quick single-item
-  estimator: merchandise range × quantity, Ksh 800 per m² for wraps, and
-  Ksh 5,000 rental + Ksh 6,000 production per street pole.
+  estimator: merchandise range × quantity.
 
   Nothing here invents a price. It shows a range, and the CTA says out
   loud that the real figure is confirmed in writing.
 */
 
-type Mode = "merch" | "wrap" | "poles";
-
 const pricedProducts = products.filter(
-  (product) => product.priceFrom !== undefined && product.id !== "vehicle-branding" && product.id !== "street-poles",
+  (product) => product.priceFrom !== undefined,
 );
 
 export default function EstimateForm() {
@@ -37,15 +34,10 @@ export default function EstimateForm() {
   const hasBasket = basket.lines.length > 0;
   const totals = basketTotals(basket.lines);
 
-  const [mode, setMode] = useState<Mode>("merch");
-
-  const [productId, setProductId] = useState("t-shirts");
-  const [quantity, setQuantity] = useState("1000");
-
-  const [width, setWidth] = useState("2.4");
-  const [height, setHeight] = useState("1.6");
-
-  const [poles, setPoles] = useState("10");
+  const [productId, setProductId] = useState(pricedProducts[0]?.id ?? "polyester-tshirts");
+  const [quantity, setQuantity] = useState(
+    String(pricedProducts[0]?.minimumQuantity ?? site.minimumRun),
+  );
 
   const product =
     pricedProducts.find((item) => item.id === productId) ?? pricedProducts[0];
@@ -56,42 +48,16 @@ export default function EstimateForm() {
   const qty = Number(quantity);
   const quantityValid = Number.isFinite(qty) && qty >= minQuantity;
 
-  const area = Number(width) * Number(height);
-  const wrapValid = Number.isFinite(area) && area > 0;
-  const poleCount = Number(poles);
-  const polesValid = Number.isFinite(poleCount) && poleCount >= 1;
+  const valid = hasBasket
+    ? basket.lines.every((line) => line.quantity > 0)
+    : quantityValid;
 
-  const fallbackValid =
-    mode === "merch" ? quantityValid : mode === "wrap" ? wrapValid : polesValid;
-  const basketValid =
-    hasBasket && basket.lines.every((line) => line.quantity > 0);
-  const valid = hasBasket ? basketValid : fallbackValid;
-
-  /* --- Single-item fallback totals (range where the rate card has one) --- */
   const merchRange = unitRange(product) ?? [product.priceFrom ?? 0, product.priceFrom ?? 0];
-  let fallbackLow = 0;
-  let fallbackHigh = 0;
-  let fallbackLabel = "";
-  let fallbackDetail = "";
+  const fallbackLow = merchRange[0] * qty;
+  const fallbackHigh = merchRange[1] * qty;
+  const fallbackLabel = `${product.name}, ${qty.toLocaleString()} pieces`;
+  const fallbackDetail = `${formatPrice(product)} per piece`;
 
-  if (mode === "merch") {
-    fallbackLow = merchRange[0] * qty;
-    fallbackHigh = merchRange[1] * qty;
-    fallbackLabel = `${product.name}, ${qty.toLocaleString()} pieces`;
-    fallbackDetail = `${formatPrice(product)} per piece`;
-  } else if (mode === "wrap") {
-    fallbackLow = area * 800;
-    fallbackHigh = fallbackLow;
-    fallbackLabel = `Vehicle wrap, ${area.toFixed(1)} m² of panel`;
-    fallbackDetail = `Ksh 800 per m² · ${width}m × ${height}m`;
-  } else {
-    fallbackLow = poleCount * 11000;
-    fallbackHigh = fallbackLow;
-    fallbackLabel = `${poleCount.toLocaleString()} street poles`;
-    fallbackDetail = "Ksh 5,000 rental + Ksh 6,000 production, per pole";
-  }
-
-  /* --- Basket totals --- */
   const totalLow = hasBasket ? totals.low : fallbackLow;
   const totalHigh = hasBasket ? totals.high : fallbackHigh;
 
@@ -103,7 +69,7 @@ export default function EstimateForm() {
       {
         productId: line.productId,
         name: lineProduct.name,
-        quantityLabel: `${line.quantity.toLocaleString()} ${quantityUnit(lineProduct)}`,
+        quantityLabel: `${line.quantity.toLocaleString()} ${quantityUnit()}`,
         rangeLabel:
           range === null
             ? "Quote only"
@@ -146,18 +112,12 @@ export default function EstimateForm() {
       : `${totals.pricedCount} priced ${totals.pricedCount === 1 ? "line" : "lines"} from catalogue prices, before VAT and delivery`;
 
   const detail = hasBasket
-    ? basketValid
+    ? valid
       ? basketDetail
       : "A basket line has no quantity — fix it in the basket to see the estimate."
-    : fallbackValid
+    : valid
       ? fallbackDetail
       : "Enter a valid quantity to see the estimate.";
-
-  const modes: { value: Mode; label: string }[] = [
-    { value: "merch", label: "Merchandise" },
-    { value: "wrap", label: "Vehicle wrap" },
-    { value: "poles", label: "Street poles" },
-  ];
 
   const fieldClass =
     "mt-1.5 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink-900 focus:border-brand-500 focus:outline-none";
@@ -218,111 +178,40 @@ export default function EstimateForm() {
           </p>
         </div>
       ) : (
-        <>
-          <div className="mt-5 flex flex-wrap gap-2" role="group" aria-label="What are you pricing?">
-            {modes.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                onClick={() => setMode(option.value)}
-                aria-pressed={mode === option.value}
-                className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
-                  mode === option.value
-                    ? "border-brand-900 bg-brand-900 text-white"
-                    : "border-line bg-card text-ink-600 hover:border-brand-500 hover:text-heading"
-                }`}
-              >
-                {option.label}
-              </button>
-            ))}
-          </div>
-
-          <div className="mt-5 grid gap-4 sm:grid-cols-2">
-            {mode === "merch" && (
-              <>
-                <label className="block sm:col-span-2">
-                  <span className="text-sm font-medium text-ink-600">Product</span>
-                  <select
-                    value={productId}
-                    onChange={(event) => {
-                      const next = pricedProducts.find((item) => item.id === event.target.value);
-                      setProductId(event.target.value);
-                      setQuantity(String(next?.minimumQuantity ?? site.minimumRun));
-                    }}
-                    className={fieldClass}
-                  >
-                    {pricedProducts.map((item) => (
-                      <option key={item.id} value={item.id}>
-                        {item.name} — {formatPrice(item)}
-                      </option>
-                    ))}
-                  </select>
-                </label>
-                <label className="block sm:col-span-2">
-                  <span className="text-sm font-medium text-ink-600">Quantity</span>
-                  <input
-                    type="number"
-                    min={minQuantity}
-                    step={100}
-                    value={quantity}
-                    onChange={(event) => setQuantity(event.target.value)}
-                    className={fieldClass}
-                  />
-                  <span className="mt-1.5 block text-xs text-ink-400">
-                    Minimum {minQuantity.toLocaleString()} for this line
-                  </span>
-                </label>
-              </>
-            )}
-
-            {mode === "wrap" && (
-              <>
-                <label className="block">
-                  <span className="text-sm font-medium text-ink-600">Panel width (m)</span>
-                  <input
-                    type="number"
-                    min="0.3"
-                    step="0.1"
-                    value={width}
-                    onChange={(event) => setWidth(event.target.value)}
-                    className={fieldClass}
-                  />
-                </label>
-                <label className="block">
-                  <span className="text-sm font-medium text-ink-600">Panel height (m)</span>
-                  <input
-                    type="number"
-                    min="0.3"
-                    step="0.1"
-                    value={height}
-                    onChange={(event) => setHeight(event.target.value)}
-                    className={fieldClass}
-                  />
-                </label>
-                <p className="text-xs text-ink-400 sm:col-span-2">
-                  Measure one side of the vehicle. Two-sided wraps are quoted as two areas.
-                </p>
-              </>
-            )}
-
-            {mode === "poles" && (
-              <label className="block sm:col-span-2">
-                <span className="text-sm font-medium text-ink-600">Number of poles</span>
-                <input
-                  type="number"
-                  min="1"
-                  step="1"
-                  value={poles}
-                  onChange={(event) => setPoles(event.target.value)}
-                  className={fieldClass}
-                />
-                <span className="mt-1.5 block text-xs text-ink-400">
-                  Includes rental and production per pole; installation quoted separately.
-                </span>
-              </label>
-            )}
-          </div>
-        </>
+        <div className="mt-5 grid gap-4 sm:grid-cols-2">
+          <label className="block sm:col-span-2">
+            <span className="text-sm font-medium text-ink-600">Product</span>
+            <select
+              value={productId}
+              onChange={(event) => {
+                const next = pricedProducts.find((item) => item.id === event.target.value);
+                setProductId(event.target.value);
+                setQuantity(String(next?.minimumQuantity ?? site.minimumRun));
+              }}
+              className={fieldClass}
+            >
+              {pricedProducts.map((item) => (
+                <option key={item.id} value={item.id}>
+                  {item.name} — {formatPrice(item)}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="block sm:col-span-2">
+            <span className="text-sm font-medium text-ink-600">Quantity</span>
+            <input
+              type="number"
+              min={minQuantity}
+              step={100}
+              value={quantity}
+              onChange={(event) => setQuantity(event.target.value)}
+              className={fieldClass}
+            />
+            <span className="mt-1.5 block text-xs text-ink-400">
+              Minimum {minQuantity.toLocaleString()} for this line
+            </span>
+          </label>
+        </div>
       )}
 
       <div className="mt-6 rounded-2xl bg-brand-950 p-5 text-white">

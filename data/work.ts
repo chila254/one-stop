@@ -6,7 +6,7 @@
  * The photography is conceptual until the company's own job photos arrive.
  */
 
-export type WorkCategory = "campaign" | "corporate" | "events" | "signage" | "production";
+export type WorkCategory = "corporate" | "safety" | "uniforms" | "political" | "production";
 
 export type WorkItem = {
   slug: string;
@@ -22,10 +22,10 @@ export type WorkItem = {
 };
 
 export const workCategoryLabels: Record<WorkCategory, string> = {
-  campaign: "Campaigns",
   corporate: "Corporate",
-  events: "Events",
-  signage: "Vehicle & signage",
+  safety: "Safety",
+  uniforms: "Uniforms",
+  political: "Political",
   production: "Production",
 };
 
@@ -33,68 +33,57 @@ export const work: WorkItem[] = [
   {
     slug: "rally-day-caps",
     title: "Rally day, in matching caps",
-    category: "campaign",
+    category: "political",
     outcome: "12,000 caps and tees, delivered three days early",
     description:
-      "A county-wide launch needed one look across the whole crowd. We printed caps, tees and bandanas to a single colour reference and packed them by county so distribution on the day took minutes.",
+      "A county-wide launch needed one look across the whole crowd. We printed polyester caps, T-shirts and bandanas to a single colour reference and packed them by county so distribution on the day took minutes.",
     image: "/work/campaign-crowd.webp",
-    alt: "A large crowd seen from behind wearing matching orange and navy caps and plain white t-shirts",
-    products: ["caps", "t-shirts", "bandanas"],
+    alt: "A large crowd seen from behind wearing matching orange and navy caps and plain white T-shirts",
+    products: ["polyester-caps", "polyester-tshirts", "bandanas"],
   },
   {
     slug: "onboarding-kit",
     title: "A welcome kit for new branches",
     category: "corporate",
-    outcome: "A five-piece kit, packed flat for courier",
+    outcome: "A four-piece kit, packed flat for courier",
     description:
-      "Cap, tee, tote, wristbands and keyholder in one kit — packed flat, labelled by branch, and restocked every quarter as the network grew.",
+      "Maasai fleece, cap, tote bag and head wrap in one kit — packed flat, labelled by branch, and restocked every quarter as the network grew.",
     image: "/work/merchandise-kit.webp",
-    alt: "Flat-lay of a navy cap, white t-shirt, canvas tote, wristbands and lanyard, all printed with the same orange mark",
-    products: ["caps", "t-shirts", "tote-bags", "wristbands", "keyholders"],
+    alt: "Flat-lay of a navy cap, white T-shirt, canvas tote and printed accessories, all carrying the same orange mark",
+    products: ["maasai-fleece", "polyester-caps", "tote-bags", "head-wraps"],
   },
   {
     slug: "branch-uniforms",
     title: "Front-of-house, one uniform",
     category: "corporate",
-    outcome: "Polos for 40 branches, sized and sealed per person",
+    outcome: "Shirts for 40 branches, sized and sealed per person",
     description:
-      "A retail group wanted every branch to look identical without holding stock at each site. Each polo was printed, sized, bagged and labelled with a name before dispatch.",
+      "A retail group wanted every branch to look identical without holding stock at each site. Each shirt and blouse was made, sized, bagged and labelled with a name before dispatch.",
     image: "/work/corporate-team.webp",
-    alt: "Two staff in matching purple polos with a small orange chest mark, standing at an office reception desk",
-    products: ["t-shirts", "caps"],
+    alt: "Two staff in matching purple shirts with a small orange chest mark, standing at an office reception desk",
+    products: ["corporate-shirts-blouses", "jackets"],
   },
   {
-    slug: "weekend-activation",
-    title: "A weekend on the lawn",
-    category: "events",
-    outcome: "Parasols, tents and caps for a two-day activation",
+    slug: "site-crew-safety",
+    title: "Site crew, seen from a distance",
+    category: "safety",
+    outcome: "Reflector jackets and overalls for a county road crew",
     description:
-      "Everything the public would see carried the same mark — shade, seating and staff — so a small activation read as a national brand from across the field.",
-    image: "/work/event-activation.webp",
-    alt: "An orange and white gazebo with branded parasols, chairs and a banner stand on a sunny lawn",
-    products: ["parasols", "umbrellas", "caps", "reflector-jackets"],
+      "A road maintenance crew needed one kit that worked in the sun and stayed visible at dusk. Reflector jackets went over every crew member, with overalls and dust coats for the workshop team.",
+    image: "/products/reflector-jackets.webp",
+    alt: "A high-visibility yellow reflector jacket with silver strips and a navy chevron emblem",
+    products: ["reflector-jackets", "overalls", "dust-coats"],
   },
   {
-    slug: "fleet-wrap",
-    title: "Turning a fleet into a signboard",
-    category: "signage",
-    outcome: "Nine vans wrapped in eight working days",
+    slug: "hotel-opening",
+    title: "Opening week, every department",
+    category: "uniforms",
+    outcome: "Front desk, kitchen and housekeeping in one look",
     description:
-      "Printed and applied in-house, one vehicle at a time so the sales team never lost a van for more than a day. Panel artwork was proofed on the actual door curve before printing.",
-    image: "/products/vehicle-branding.webp",
-    alt: "A white panel van wrapped with an orange and purple geometric design, parked on a Nairobi street",
-    products: ["vehicle-branding", "street-poles"],
-  },
-  {
-    slug: "junction-poles",
-    title: "Three weeks on the busiest junction",
-    category: "signage",
-    outcome: "48 pole banners, installed in one night",
-    description:
-      "Banners produced, permits handled and the whole set installed overnight so traffic only ever saw the finished row. Removed and recycled at the end of the rental period.",
-    image: "/products/street-poles.webp",
-    alt: "Orange and purple banners mounted on street poles along a busy Nairobi road at golden hour",
-    products: ["street-poles", "vehicle-branding"],
+      "A new hotel needed every department ready for opening day. We supplied tailored waistcoats, shirts, dresses and housekeeping sets in the same fabric range, sealed by department.",
+    image: "/products/hotel-uniforms.webp",
+    alt: "A tailored hotel waistcoat over a white shirt with black trousers",
+    products: ["hotel-uniforms", "corporate-shirts-blouses", "corporate-dresses-skirts"],
   },
   {
     slug: "dispatch-week",
@@ -104,7 +93,7 @@ export const work: WorkItem[] = [
     description:
       "Every run is counted and checked against the approved sample, then packed by size and colour. The box in the photo is a real habit: one label, one count, one signature.",
     image: "/work/production-packing.webp",
-    alt: "Hands packing plain navy caps into a cardboard box beside a stack of white t-shirts",
-    products: ["caps", "t-shirts", "hoodies"],
+    alt: "Hands packing plain navy caps into a cardboard box beside a stack of white T-shirts",
+    products: ["polyester-caps", "polyester-tshirts", "tote-bags"],
   },
 ];

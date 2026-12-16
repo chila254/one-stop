@@ -17,7 +17,7 @@ export default function WhatsAppFloat() {
       target="_blank"
       rel="noopener noreferrer"
       data-track="float_whatsapp"
-      aria-label={`Chat with One Stop Garments on WhatsApp (${site.phones[2]})`}
+      aria-label={`Chat with One Stop Garments on WhatsApp (${site.phones[0]})`}
       title="Chat on WhatsApp"
       className="group fixed bottom-5 right-5 z-50 flex size-14 items-center justify-center rounded-full bg-[#25d366] text-white shadow-lg shadow-black/25 transition-transform hover:scale-105 focus-visible:scale-105"
     >

@@ -1,13 +1,11 @@
 /**
- * The two audiences the company serves, typed explicitly.
+ * The four garment collections the company serves.
  *
- * DAY 2 LESSON — union types:
- * `audience` can only ever be `"corporate"` or `"political"`. If someone
- * writes `audience: "retail"` by mistake, TypeScript refuses to compile.
- * A plain `string` would silently accept any typo.
+ * `audience` can only ever be one of the four collection ids. If someone
+ * writes a typo, TypeScript refuses to compile.
  */
 
-export type Audience = "corporate" | "political";
+export type Audience = "corporate" | "safety" | "uniforms" | "political";
 
 export type Service = {
   id: string;
@@ -15,50 +13,84 @@ export type Service = {
   description: string;
   items: string[];
   audience: Audience;
+  /** Card photo on the home page. */
+  image: string;
+  imageAlt: string;
+  /** Second photo that crossfades in on hover. */
+  imageHover: string;
+  imageHoverAlt: string;
+  /** Colour grouping for the collection card and its index badge. */
+  tone: "purple" | "green" | "orange" | "mixed";
 };
 
 export const services: Service[] = [
   {
-    id: "corporate-branding",
-    title: "Corporate branding",
+    id: "corporate",
+    title: "Corporate",
     description:
-      "Uniforms, staff apparel and branded gifts that make banks, SACCOs and companies look consistent everywhere they show up.",
-    items: ["Staff uniforms", "Corporate gifts", "Event giveaways"],
+      "Tailored shirts, blouses, suits, dresses, skirts and jackets that keep an office team looking consistent on every floor and in every branch.",
+    items: ["Corporate shirts & blouses", "Corporate suits", "Corporate dresses & skirts", "Jackets"],
     audience: "corporate",
+    image: "/images/corporate-office.jpg",
+    imageAlt: "Two staff in matching tailored office wear at a reception desk",
+    imageHover: "/products/corporate-suits.webp",
+    imageHoverAlt: "Two matching corporate suits hanging in a studio",
+    tone: "purple",
   },
   {
-    id: "political-campaigns",
-    title: "Political campaigns",
+    id: "safety",
+    title: "Safety",
     description:
-      "High-volume, fast-turnaround merchandise for campaign teams — from caps and T-shirts to vehicle wraps and street poles.",
-    items: ["Campaign apparel", "Vehicle branding", "Street pole banners"],
+      "Hard-wearing workwear for field, workshop and site crews — built for daily washing and long shifts.",
+    items: ["Reflector jackets", "Overalls", "Dust coats", "Rain coats"],
+    audience: "safety",
+    image: "/products/reflector-jackets.webp",
+    imageAlt: "A high-visibility yellow reflector jacket with silver strips",
+    imageHover: "/products/overalls.webp",
+    imageHoverAlt: "Cotton overalls in a workshop colour",
+    tone: "green",
+  },
+  {
+    id: "uniforms",
+    title: "Uniforms",
+    description:
+      "Complete uniform programmes for clinics, schools, hotels and airlines, packed by size and by person.",
+    items: ["Scrubs", "School uniforms", "Hotel uniforms", "Cabin crew uniforms"],
+    audience: "uniforms",
+    image: "/products/hotel-uniforms.webp",
+    imageAlt: "A tailored hotel waistcoat and trousers with a white shirt",
+    imageHover: "/products/scrubs.webp",
+    imageHoverAlt: "Scrub tops and trousers in a clean clinical colour",
+    tone: "orange",
+  },
+  {
+    id: "political",
+    title: "Political",
+    description:
+      "Fast, high-volume campaign fabric items — caps, T-shirts, lesos, bandanas, head wraps and light tote bags for rallies and outreach.",
+    items: [
+      "Polyester caps",
+      "Polyester T-shirts",
+      "Lesos",
+      "Bandanas",
+      "Head wraps",
+      "Tote bags (light material)",
+    ],
     audience: "political",
+    image: "/images/campaign-rally.jpg",
+    imageAlt: "A crowd in matching printed campaign T-shirts at a rally",
+    imageHover: "/products/polyester-caps.webp",
+    imageHoverAlt: "Polyester campaign caps lined up in a studio",
+    tone: "mixed",
   },
 ];
 
-/**
- * DAY 2 LESSON — type narrowing with a type guard.
- *
- * `find()` returns `Service | undefined` because the id might not exist.
- * This helper makes that explicit in the return type: callers *must* handle
- * the `undefined` case. `Array.find` + a typed return is the standard way
- * to look something up by id safely.
- *
- * @example
- * const service = getServiceById("corporate-branding");
- * if (service === undefined) { ... } // TypeScript forces this check
- */
+/** Look one collection up by its id. */
 export function getServiceById(id: string): Service | undefined {
   return services.find((service) => service.id === id);
 }
 
-/**
- * Narrow the list to one audience, e.g. for a future /services page that
- * shows corporate and political sections separately.
- *
- * DAY 2 LESSON — `filter` returns the same array type it was called on, so
- * this is `Service[]` with a tighter runtime guarantee.
- */
+/** Narrow the list to one audience. */
 export function servicesByAudience(audience: Audience): Service[] {
   return services.filter((service) => service.audience === audience);
 }

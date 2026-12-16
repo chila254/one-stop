@@ -2,93 +2,128 @@ import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/data/site";
 
-// Phones/address come from data/site.ts (Day 2) — one source of truth.
+// Phones/address come from data/site.ts — one source of truth.
 
 // Next.js 16 prerenders the footer, and a computed `new Date()` is treated as
 // unstable. A plain constant keeps the build deterministic.
 const COPYRIGHT_YEAR = 2026;
 
+const exploreLinks = [
+  { href: "/products", label: "Catalogue" },
+  { href: "/#collections", label: "Collections" },
+  { href: "/campaign", label: "Campaigns" },
+  { href: "/work", label: "Work" },
+  { href: "/#process", label: "How it works" },
+  { href: "/#contact", label: "Contact" },
+];
+
 export default function SiteFooter() {
   return (
     <footer className="bg-brand-950 text-ink-100">
-      <div className="mx-auto grid max-w-6xl gap-10 px-5 py-14 sm:grid-cols-2 lg:grid-cols-3">
-        <div>
-          {/* The logo is a raster on white, so it sits on a white plate. */}
-          <span className="inline-block rounded-xl bg-white px-3 py-2">
-            <Image
-              src={site.logo}
-              alt={site.name}
-              width={1000}
-              height={341}
-              className="h-10 w-auto"
-            />
-          </span>
-          <p className="mt-4 max-w-xs text-sm leading-relaxed text-ink-400">
-            {site.tagline}
-          </p>
+      <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-6">
+        <div className="flex flex-col justify-between gap-8 border-b border-white/10 pb-12 lg:flex-row lg:items-end">
+          <div>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-accent-400">
+              One Stop Garments · Nairobi
+            </p>
+            <h2 className="mt-4 max-w-2xl text-[clamp(2rem,4.4vw,3.6rem)] font-light leading-[1.02] tracking-tight text-white">
+              Let’s make something{" "}
+              <em className="font-serif italic text-accent-400">people wear.</em>
+            </h2>
+          </div>
+          <Link
+            href="/quote"
+            className="inline-flex items-center gap-3 self-start rounded-full bg-accent-500 px-7 py-3.5 text-sm font-semibold text-brand-950 transition-all duration-200 hover:bg-accent-400 hover:shadow-[0_0_0_4px_rgba(245,130,32,0.16)] lg:self-auto"
+          >
+            Request a quote <span aria-hidden className="text-base leading-none">→</span>
+          </Link>
         </div>
 
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-500">
-            Visit us
-          </p>
-          <address className="mt-3 text-sm not-italic leading-relaxed text-ink-400">
-            {site.addressLines.map((line) => (
-              <span key={line} className="block">
-                {line}
+        <div className="grid gap-10 py-12 sm:grid-cols-2 lg:grid-cols-4 lg:gap-12">
+          <div>
+            <Link href="/" aria-label="One Stop Garments — home" className="inline-block">
+              <span className="inline-block rounded-md bg-white px-3 py-2">
+                <Image
+                  src={site.logo}
+                  alt={site.name}
+                  width={1000}
+                  height={341}
+                  className="h-10 w-auto"
+                />
               </span>
-            ))}
-          </address>
-        </div>
+            </Link>
+            <p className="mt-5 max-w-xs text-sm leading-relaxed text-ink-100/60">
+              {site.tagline}
+            </p>
+            <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-100/40">
+              Corporate · Safety · Uniforms · Political
+            </p>
+          </div>
 
-        <div>
-          <p className="text-sm font-semibold uppercase tracking-[0.18em] text-accent-500">
-            Talk to us
-          </p>
-          <ul className="mt-3 space-y-1 text-sm text-ink-400">
-            {site.phones.map((phone) => (
-              <li key={phone}>
+          <div>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-accent-400">
+              Visit us
+            </p>
+            <address className="mt-4 text-sm not-italic leading-relaxed text-ink-100/65">
+              {site.addressLines.map((line) => (
+                <span key={line} className="block">
+                  {line}
+                </span>
+              ))}
+            </address>
+            <p className="mt-4 text-sm text-ink-100/45">{site.hours}</p>
+          </div>
+
+          <div>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-accent-400">
+              Talk to us
+            </p>
+            <ul className="mt-4 space-y-2 text-sm text-ink-100/65">
+              {site.phones.map((phone) => (
+                <li key={phone}>
+                  <a href={`tel:${phone.replace(/\s+/g, "")}`} className="transition-colors hover:text-white">
+                    {phone}
+                  </a>
+                </li>
+              ))}
+              <li>
                 <a
-                  href={`tel:${phone.replace(/\s+/g, "")}`}
-                  className="hover:text-white"
+                  href={`https://wa.me/${site.phones[0].replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="transition-colors hover:text-white"
                 >
-                  {phone}
+                  WhatsApp
                 </a>
               </li>
-            ))}
-          </ul>
+            </ul>
+          </div>
+
+          <div>
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-accent-400">
+              Explore
+            </p>
+            <ul className="mt-4 space-y-2.5 text-sm text-ink-100/65">
+              {exploreLinks.map((link) => (
+                <li key={link.href}>
+                  <Link href={link.href} className="transition-colors hover:text-white">
+                    {link.label}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </div>
         </div>
       </div>
 
       <div className="border-t border-white/10">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-4 px-5 py-5 text-xs text-ink-400">
+        <div className="mx-auto flex max-w-7xl flex-wrap items-center justify-between gap-4 px-5 py-6 text-xs text-ink-100/40 sm:px-6">
           <p>
             © {COPYRIGHT_YEAR} {site.name}. All rights reserved.
           </p>
-          <nav aria-label="Footer">
-            <ul className="flex flex-wrap gap-x-5 gap-y-2">
-              <li>
-                <Link href="/products" className="hover:text-white">
-                  Catalogue
-                </Link>
-              </li>
-              <li>
-                <Link href="/campaign" className="hover:text-white">
-                  Campaigns
-                </Link>
-              </li>
-              <li>
-                <Link href="/work" className="hover:text-white">
-                  Work
-                </Link>
-              </li>
-              <li>
-                <Link href="/quote" className="hover:text-white">
-                  Request a quote
-                </Link>
-              </li>
-            </ul>
-          </nav>
+          <p className="font-mono text-[10px] uppercase tracking-[0.14em]">
+            Made in Nairobi, Kenya
+          </p>
         </div>
       </div>
     </footer>

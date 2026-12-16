@@ -1,6 +1,6 @@
 # One Stop Garments
 
-Marketing site for a Kenyan garment and branding shop: apparel, vehicle wraps and street poles.
+Marketing site for a Kenyan garment maker: corporate, safety, uniform and political apparel.
 
 Built with Next.js 16 (App Router), React 19, TypeScript and Tailwind CSS v4.
 
@@ -22,7 +22,9 @@ npm run lint
 | `/products/[slug]` | One product, with photo, price range and quote form |
 | `/work` | Portfolio gallery, filterable by sector; each job can be added to the quote basket as a kit |
 | `/quote` | Quote form plus instant estimate |
-| `/campaign` | Campaign profile, with the PDF download |
+| `/campaign` | Campaign rate card, production timeline and quote |
+
+The catalogue has 19 lines across Corporate, Safety, Uniforms and Political. Design and branding are available on request; signage, vehicle wraps and street poles are not offered.
 
 ## Quote basket
 

@@ -13,9 +13,9 @@
 export const site = {
   name: "One Stop Garments",
   tagline:
-    "Corporate, political and promotional branding — printed and delivered from Nairobi.",
-  /** Phone numbers as displayed. `as const` infers a readonly tuple of literals. */
-  phones: ["+254 712 802566", "+254 718 341437", "+254 731 772 399"] as const,
+    "Corporate, safety, uniform and political apparel — made and printed in Nairobi.",
+  /** One Airtel line for calls and WhatsApp. */
+  phones: ["+254 731 772 399"] as const,
   addressLines: [
     "2nd Floor, New Meloniah Building",
     "Junction of Kilome Rd & Keekorok Road",

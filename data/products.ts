@@ -3,16 +3,10 @@
  *
  * A `type` in TypeScript is a shape description. Nothing exists at runtime —
  * it is only there so the editor and compiler can tell you when something
- * does not match. If you forget `name` on a product, TypeScript errors
- * immediately instead of the page rendering broken.
+ * does not match.
  */
 
-export type ProductCategory =
-  | "apparel"
-  | "headwear"
-  | "accessories"
-  | "outdoor"
-  | "vehicle";
+export type ProductCategory = "corporate" | "safety" | "uniforms" | "political";
 
 export type Product = {
   id: string;
@@ -24,7 +18,7 @@ export type Product = {
   priceFrom?: number;
   /** Highest unit price in Ksh. Optional. */
   priceTo?: number;
-  /** Text shown when there is no fixed price, e.g. vehicle wraps. */
+  /** Text shown when there is no fixed price. */
   priceNote?: string;
   /** Minimum order quantity, if the item has one. */
   minimumQuantity?: number;
@@ -34,11 +28,10 @@ export type Product = {
 
 /** Human-readable label for each category. */
 export const categoryLabels: Record<ProductCategory, string> = {
-  apparel: "Apparel",
-  headwear: "Headwear",
-  accessories: "Accessories",
-  outdoor: "Outdoor & Event",
-  vehicle: "Vehicle & Signage",
+  corporate: "Corporate",
+  safety: "Safety",
+  uniforms: "Uniforms",
+  political: "Political",
 };
 
 /**
@@ -51,197 +44,194 @@ export function productImage(product: Product): string {
 
 /** Describes the photo for screen readers and image search. */
 export function productImageAlt(product: Product): string {
-  return `${product.name} in a studio shot, printed with a client logo`;
+  return `${product.name} in a studio shot, made for One Stop Garments`;
 }
 
 export const products: Product[] = [
+  /* ---------- Corporate ---------- */
   {
-    id: "caps",
-    name: "Caps",
-    summary: "Printed caps with party or company logos.",
+    id: "corporate-shirts-blouses",
+    name: "Corporate shirts & blouses",
+    summary: "Tailored work shirts and blouses for office and front-of-house teams.",
     detail:
-      "Structured cotton-twill caps with a printed front panel and an adjustable strap at the back. The default for campaign teams, field days and giveaway kits.",
-    category: "headwear",
-    priceFrom: 180,
-    priceTo: 230,
+      "Long- and short-sleeve shirts and blouses cut in a tailored fit. Choose the fabric, collar style and colour, then add embroidery or a print on the chest, sleeve or back. Sizes run from XS to 4XL.",
+    category: "corporate",
     minimumQuantity: 1000,
   },
   {
-    id: "sun-visors",
-    name: "Sun visors",
-    summary: "Lightweight visors for outdoor events and rallies.",
+    id: "corporate-suits",
+    name: "Corporate suits",
+    summary: "Two- and three-piece suits for staff who meet clients.",
     detail:
-      "Open-top visors with a printed band and brim, made for crowds standing in the sun all day. Cheaper than a full cap and easier to pack in bulk.",
-    category: "headwear",
-    priceFrom: 180,
-    priceTo: 200,
+      "Tailored suits in a range of wool-blend and poly-viscose fabrics, made to a consistent house cut for the whole team. Jackets, trousers, waistcoats and skirts can be ordered together or separately.",
+    category: "corporate",
     minimumQuantity: 1000,
   },
   {
-    id: "bucket-hats",
-    name: "Bucket hats",
-    summary: "All-round brim hats, ideal for field days and promotions.",
+    id: "corporate-dresses-skirts",
+    name: "Corporate dresses & skirts",
+    summary: "Tailored dresses and skirts for front-office and hospitality teams.",
     detail:
-      "Soft bucket hats with an all-round brim and a printed band. A step up from a standard cap, and popular with campaign and event teams.",
-    category: "headwear",
-    priceFrom: 220,
-    priceTo: 250,
+      "Sheath dresses, shirt dresses and pencil skirts made to your colour and length. Every piece is cut from the same fabric lot so a team spread across branches still looks the same.",
+    category: "corporate",
     minimumQuantity: 1000,
   },
   {
-    id: "t-shirts",
-    name: "T-shirts & polos",
-    summary: "Round-neck and polo shirts branded with logos or candidate imagery.",
+    id: "jackets",
+    name: "Jackets",
+    summary: "Softshell, bomber and fleece jackets for staff and field teams.",
     detail:
-      "Round-neck and polo shirts in your colours, printed front, back or both. Tell us the fabric weight you want and we will match it to your budget.",
-    category: "apparel",
-    priceFrom: 200,
-    priceTo: 350,
+      "Zip-up corporate jackets in softshell or fleece, with your logo printed or embroidered on the chest or back. Useful for field teams, transit staff and everyday office wear.",
+    category: "corporate",
     minimumQuantity: 1000,
   },
   {
-    id: "hoodies",
-    name: "Hoodies",
-    summary: "Warm branded hoodies for staff, volunteers and giveaways.",
+    id: "maasai-fleece",
+    name: "Maasai fleece",
+    summary: "Warm Maasai-pattern fleece blankets and throws.",
     detail:
-      "Fleece-lined hoodies with a printed chest or back, from small to 4XL. Good for cold morning activations and long campaign days.",
-    category: "apparel",
+      "Soft, warm fleece in the bold Maasai shuka check. Popular for conferences, team gifts and events, with an optional embroidered or printed emblem and a carry strap.",
+    category: "corporate",
     minimumQuantity: 1000,
   },
-  {
-    id: "jerseys",
-    name: "Custom jerseys",
-    summary: "Team and event jerseys with full-colour printing.",
-    detail:
-      "Full-colour jerseys for teams, tournaments and sponsor activations. Names and numbers printed as part of the artwork.",
-    category: "apparel",
-  },
+
+  /* ---------- Safety ---------- */
   {
     id: "reflector-jackets",
     name: "Reflector jackets",
-    summary: "High-visibility jackets for field teams and night activations.",
+    summary: "High-visibility jackets for field teams and night work.",
     detail:
-      "High-visibility vests and jackets with printed branding for field teams, security and night activations. Reflector strips are standard.",
-    category: "apparel",
+      "High-visibility jackets and vests with reflector strips and printed or embroidered logo for field teams, security and night work.",
+    category: "safety",
     priceFrom: 150,
     priceTo: 250,
     minimumQuantity: 1000,
   },
   {
-    id: "half-jackets",
-    name: "Half jackets",
-    summary: "Branded half jackets for staff uniforms.",
+    id: "overalls",
+    name: "Overalls",
+    summary: "Bib-and-brace overalls for workshop, factory and site crews.",
     detail:
-      "Two-tone half jackets used as staff uniform for guards, drivers and field crews. Printed with your logo on the chest and back.",
-    category: "apparel",
-    priceFrom: 2200,
+      "Hard-wearing cotton overalls with a bib pocket, chest pocket and reinforced seams. Made in your company colour with a printed name or logo on the bib or back.",
+    category: "safety",
     minimumQuantity: 1000,
   },
   {
-    id: "aprons",
-    name: "Aprons",
-    summary: "Branded aprons for hospitality, retail and promo staff.",
+    id: "dust-coats",
+    name: "Dust coats",
+    summary: "Long cotton dust coats for warehouses and field teams.",
     detail:
-      "Cotton and polyester aprons for restaurants, salons, supermarkets and promo staff, printed with your logo in one or two colours.",
-    category: "apparel",
+      "Long button-front dust coats in khaki, navy or white. Easy to wear over work clothes and made for daily washing, with an emblem printed or embroidered on the chest.",
+    category: "safety",
+    minimumQuantity: 1000,
+  },
+  {
+    id: "rain-coats",
+    name: "Rain coats",
+    summary: "Waterproof hooded rain coats for outdoor work.",
+    detail:
+      "Waterproof, hooded rain coats with sealed seams and a full-length front. A practical choice for delivery, security and field crews through the rainy season.",
+    category: "safety",
+    minimumQuantity: 1000,
+  },
+
+  /* ---------- Uniforms ---------- */
+  {
+    id: "scrubs",
+    name: "Scrubs",
+    summary: "Scrub tops and trousers for clinics, hospitals and care teams.",
+    detail:
+      "Soft, easy-wash scrub tops and trousers in your team colours. Available in a range of sizes with an optional embroidered emblem on the chest.",
+    category: "uniforms",
+    minimumQuantity: 1000,
+  },
+  {
+    id: "school-uniforms",
+    name: "School uniforms",
+    summary: "Shirts, sweaters, skirts, shorts and PE kits for schools.",
+    detail:
+      "Complete school uniform sets made to a school's colours and crest — shirts, sweaters, skirts, shorts, trousers and PE kits. Sizes run from early years to senior school.",
+    category: "uniforms",
+    minimumQuantity: 1000,
+  },
+  {
+    id: "hotel-uniforms",
+    name: "Hotel uniforms",
+    summary: "Front-desk, housekeeping, kitchen and waiting staff uniforms.",
+    detail:
+      "Coordinated uniforms for every hotel department: tailored front-desk suits and dresses, housekeeping tunics, kitchen jackets, waiter waistcoats and aprons. Fabrics are chosen for daily service and laundry.",
+    category: "uniforms",
+    minimumQuantity: 1000,
+  },
+  {
+    id: "cabin-crew-uniforms",
+    name: "Cabin crew uniforms",
+    summary: "Tailored crew jackets, skirts, trousers and scarves.",
+    detail:
+      "Tailored cabin crew uniforms with matching jackets, skirts or trousers, blouses and scarves. Built to keep a neat, identical look across the whole crew.",
+    category: "uniforms",
+    minimumQuantity: 1000,
+  },
+
+  /* ---------- Political ---------- */
+  {
+    id: "polyester-caps",
+    name: "Polyester caps",
+    summary: "Lightweight printed caps for rallies and campaigns.",
+    detail:
+      "Lightweight polyester caps with a printed front panel and an adjustable back strap. The standard for campaign teams, field days and giveaways.",
+    category: "political",
+    priceFrom: 180,
+    priceTo: 230,
+    minimumQuantity: 1000,
+  },
+  {
+    id: "polyester-tshirts",
+    name: "Polyester T-shirts",
+    summary: "Quick-dry printed T-shirts for campaign teams and crowds.",
+    detail:
+      "Lightweight polyester T-shirts printed in your candidate's colours, front, back or both. Quick to dry and easy to pack in bulk for county-wide distribution.",
+    category: "political",
     priceFrom: 200,
+    priceTo: 350,
     minimumQuantity: 1000,
   },
   {
     id: "lessos",
-    name: "Lessos",
-    summary: "Printed lessos for community events and campaign teams.",
+    name: "Lesos",
+    summary: "Printed lesos for community events and campaign teams.",
     detail:
-      "Printed lessos in your colours and pattern — a familiar campaign and community item across Kenya, and one of the cheapest ways to be seen.",
-    category: "apparel",
+      "Printed lesos in your colours and pattern — a familiar campaign and community item across Kenya, and one of the cheapest ways to be seen.",
+    category: "political",
     priceFrom: 450,
     minimumQuantity: 1000,
-  },
-  {
-    id: "wristbands",
-    name: "Wristbands",
-    summary: "Silicone and fabric wristbands in custom colours.",
-    detail:
-      "Silicone and fabric wristbands with debossed or printed branding. Used as giveaways at rallies and as entry bands at events.",
-    category: "accessories",
-    priceFrom: 50,
-    minimumQuantity: 1000,
-  },
-  {
-    id: "keyholders",
-    name: "Keyholders",
-    summary: "Branded keyholders for corporate gifting.",
-    detail:
-      "Printed keyholders in several shapes — a low-cost giveaway that survives in people's pockets long after the event.",
-    category: "accessories",
-    priceFrom: 80,
-    priceTo: 250,
-    minimumQuantity: 1000,
-  },
-  {
-    id: "tote-bags",
-    name: "Tote bags",
-    summary: "Reusable branded tote bags for events and retail.",
-    detail:
-      "Reusable tote bags in canvas or non-woven fabric, printed on one or both sides. A giveaway people actually carry.",
-    category: "accessories",
-    priceFrom: 300,
-    priceTo: 500,
-    minimumQuantity: 1000,
-  },
-  {
-    id: "drawstring-bags",
-    name: "Drawstring bags",
-    summary: "Light drawstring bags for gyms, schools and giveaways.",
-    detail:
-      "Light drawstring bags for gyms, schools and giveaways, printed on one side. Cheaper than a tote and easier to hand out by the hundred.",
-    category: "accessories",
   },
   {
     id: "bandanas",
     name: "Bandanas",
     summary: "Printed bandanas in custom colours.",
     detail:
-      "Printed bandanas in your colours, worn at rallies, fun runs and field events.",
-    category: "accessories",
-  },
-  {
-    id: "parasols",
-    name: "Parasols",
-    summary: "Branded parasols for outdoor activations.",
-    detail:
-      "Branded parasols with printed panels for outdoor activations and campaign stops. Supplied with a stand for the ground.",
-    category: "outdoor",
-    priceFrom: 2500,
+      "Printed bandanas in your colours, worn at rallies, fun runs and field events. A cheap, high-volume line for campaign crowds.",
+    category: "political",
     minimumQuantity: 1000,
   },
   {
-    id: "umbrellas",
-    name: "Umbrellas",
-    summary: "Corporate umbrellas with printed panels.",
+    id: "head-wraps",
+    name: "Head wraps",
+    summary: "Printed head wraps and scarves in campaign colours.",
     detail:
-      "Corporate umbrellas with printed panels — a gift that gets used the whole rainy season, which is exactly why it works.",
-    category: "outdoor",
+      "Printed head wraps and headscarves in light fabric, made in your campaign colours and pattern. Packed flat for easy hand-out on the ground.",
+    category: "political",
+    minimumQuantity: 1000,
   },
   {
-    id: "vehicle-branding",
-    name: "Vehicle branding",
-    summary: "Full or partial wraps that turn vehicles into moving adverts.",
+    id: "tote-bags",
+    name: "Tote bags (light material)",
+    summary: "Light non-woven tote bags for campaign giveaways.",
     detail:
-      "Full or partial wraps, applied and finished in-house and priced per square metre. Send us the vehicle model and we will quote from its measurements.",
-    category: "vehicle",
-    priceFrom: 800,
-    priceNote: "per m²",
-  },
-  {
-    id: "street-poles",
-    name: "Street poles",
-    summary: "Pole branding for high-traffic roads and junctions.",
-    detail:
-      "Pole banners on high-traffic junctions. We handle production and installation, and can arrange the rental period for you.",
-    category: "vehicle",
-    priceFrom: 5000,
-    priceNote: "rental; production from Ksh 6,000",
+      "Light non-woven tote bags with handles, printed on one or both sides. Cheap to produce in volume and easy for supporters to carry all day.",
+    category: "political",
+    minimumQuantity: 1000,
   },
 ];
 
@@ -264,33 +254,12 @@ export function formatPrice(product: Product): string {
   return priceNote ? `${range} ${priceNote}` : range;
 }
 
-/**
- * All products in one category, e.g. `filterByCategory("headwear")`.
- *
- * DAY 2 LESSON — function parameter and return types:
- * The parameter is typed `ProductCategory` (the union), not `string`, so
- * `filterByCategory("hats")` is a compile error instead of silently
- * returning an empty list. The return type `Product[]` promises callers
- * exactly what they'll get.
- */
+/** All products in one category. */
 export function filterByCategory(category: ProductCategory): Product[] {
   return products.filter((product) => product.category === category);
 }
 
-/**
- * Look one product up by its id.
- *
- * DAY 2 LESSON — `Product | undefined` and type narrowing:
- * `Array.find` returns `T | undefined` when nothing matches. The honest
- * return type forces every caller to narrow before using the value:
- *
- *   const caps = getProductById("caps");
- *   if (caps !== undefined) { caps.name } // OK, narrowed to Product
- *   caps.name                             // Error: possibly undefined
- *
- * That friction is the point — a missing product is a bug you want caught
- * at compile time, not a crash (or worse, a silent blank) in production.
- */
+/** Look one product up by its id. */
 export function getProductById(id: string): Product | undefined {
   return products.find((product) => product.id === id);
 }

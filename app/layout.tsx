@@ -1,5 +1,5 @@
 import type { Metadata } from "next";
-import { Geist } from "next/font/google";
+import { DM_Sans, Fraunces, Space_Mono } from "next/font/google";
 import "./globals.css";
 import Analytics from "@/components/analytics";
 import { QuoteBasketProvider } from "@/components/quote-basket";
@@ -10,28 +10,47 @@ import { site } from "@/data/site";
 import { baseUrl } from "@/lib/base-url";
 
 /*
-  next/font downloads the font at build time and serves it from your own
-  domain. `variable` exposes it as a CSS custom property (--font-geist-sans),
-  which globals.css then uses inside --font-sans.
+  next/font downloads the fonts at build time and serves them from your own
+  domain. DM Sans carries the body copy; Fraunces handles the editorial
+  headlines and italic accents. Both expose CSS custom properties that
+  globals.css maps onto --font-sans and --font-serif.
 */
-const geistSans = Geist({
-  variable: "--font-geist-sans",
+const dmSans = DM_Sans({
+  variable: "--font-dm-sans",
   subsets: ["latin"],
+  display: "swap",
+});
+
+const fraunces = Fraunces({
+  variable: "--font-fraunces",
+  subsets: ["latin"],
+  display: "swap",
+});
+
+/*
+  Space Mono is only used for small technical labels and stats. It keeps the
+  data/schedule details legible without making the whole interface mono.
+*/
+const spaceMono = Space_Mono({
+  variable: "--font-space-mono",
+  subsets: ["latin"],
+  weight: ["400", "700"],
+  display: "swap",
 });
 
 export const metadata: Metadata = {
   /* metadataBase makes relative canonicals and image URLs absolute. */
   metadataBase: new URL(baseUrl),
-  title: "One Stop Garments | Corporate & Political Branding in Kenya",
+  title: "One Stop Garments | Apparel & Uniform Manufacturer in Kenya",
   description:
-    "Branded apparel, corporate gifts, campaign merchandise, vehicle branding and street pole signage. Printed and delivered from Nairobi.",
+    "Corporate, safety, uniform and political apparel — shirts, suits, reflector jackets, overalls, scrubs, school and hotel uniforms, caps, T-shirts, lesos, bandanas, head wraps, tote bags and Maasai fleece. Made and printed in Nairobi.",
   openGraph: {
     type: "website",
     siteName: site.name,
     locale: "en_KE",
-    title: "One Stop Garments | Corporate & Political Branding in Kenya",
+    title: "One Stop Garments | Apparel & Uniform Manufacturer in Kenya",
     description:
-      "Branded apparel, corporate gifts, campaign merchandise, vehicle branding and street pole signage. Printed and delivered from Nairobi.",
+      "Corporate, safety, uniform and political apparel — shirts, suits, reflector jackets, overalls, scrubs, school and hotel uniforms, caps, T-shirts, lesos, bandanas, head wraps, tote bags and Maasai fleece. Made and printed in Nairobi.",
     url: "/",
   },
   twitter: {
@@ -84,7 +103,11 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       one class on purpose. Without this, React reports a hydration mismatch on
       every visit that starts in dark mode.
     */
-    <html lang="en" className={geistSans.variable} suppressHydrationWarning>
+    <html
+      lang="en"
+      className={`${dmSans.variable} ${fraunces.variable} ${spaceMono.variable}`}
+      suppressHydrationWarning
+    >
       <body className="flex min-h-screen flex-col bg-surface font-sans text-ink-900">
         {/* Runs before the body paints, so a dark-mode visitor never sees a
             white flash. Kept tiny and inline on purpose. */}

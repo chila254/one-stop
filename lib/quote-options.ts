@@ -17,7 +17,7 @@ import {
 export type BasketLine = {
   productId: string;
   quantity: number;
-  /** Size → count, only for sized lines (tees, hoodies…). Sums to quantity. */
+  /** Size → count, only for sized lines (shirts, uniforms…). Sums to quantity. */
   sizes: Partial<Record<string, number>>;
   /** Print positions / coverage chosen for this line. */
   placements: string[];
@@ -45,14 +45,22 @@ export const GARMENT_SIZES = [
   "4XL",
 ] as const;
 
-/** Lines sold in a size run. Caps are adjustable and lessos are one size,
-    so they are deliberately not here. */
+/** Lines sold in a size run. Caps are adjustable, lesos, bandanas, head
+    wraps and tote bags are one size, so they are deliberately not here. */
 const SIZED_PRODUCT_IDS = new Set([
-  "t-shirts",
-  "hoodies",
-  "jerseys",
+  "corporate-shirts-blouses",
+  "corporate-suits",
+  "corporate-dresses-skirts",
+  "jackets",
   "reflector-jackets",
-  "half-jackets",
+  "overalls",
+  "dust-coats",
+  "rain-coats",
+  "scrubs",
+  "school-uniforms",
+  "hotel-uniforms",
+  "cabin-crew-uniforms",
+  "polyester-tshirts",
 ]);
 
 export function isSizedProduct(product: Product): boolean {
@@ -141,79 +149,52 @@ export const COLOUR_SUGGESTIONS = [
 ] as const;
 
 /*
-  Where the artwork goes, per product. The label changes with the trade:
-  apparel is printed front/back, bags on one or both sides, a vehicle is
-  wrapped fully or partly, and a pole banner is single- or double-sided.
-  Lines with one obvious answer return a single option and the form
-  shows it as fixed text instead of a checkbox with nothing to choose.
+  Where the artwork goes, per product. The label changes with the item:
+  shirts take a chest or back print, bags print on one or both sides, caps
+  on the front panel. Lines with one obvious answer return a single option
+  and the form shows it as fixed text instead of a checkbox.
 */
 export function placementOptions(product: Product): {
   label: string;
   options: string[];
 } {
   switch (product.id) {
-    case "vehicle-branding":
-      return {
-        label: "Coverage",
-        options: ["Full wrap", "Partial wrap", "Side panels", "Bonnet, doors and back"],
-      };
-    case "street-poles":
-      return {
-        label: "Banner sides",
-        options: ["Single-sided", "Double-sided"],
-      };
-    case "wristbands":
-      return { label: "Decoration", options: ["Printed", "Debossed"] };
-    case "tote-bags":
-    case "drawstring-bags":
-      return { label: "Print positions", options: ["One side", "Both sides"] };
-    case "parasols":
-    case "umbrellas":
-      return {
-        label: "Print positions",
-        options: ["All panels printed", "Alternate panels printed"],
-      };
-    case "caps":
+    case "polyester-caps":
       return { label: "Print positions", options: ["Front panel"] };
-    case "sun-visors":
-      return { label: "Print positions", options: ["Printed band and brim"] };
-    case "bucket-hats":
-      return { label: "Print positions", options: ["Printed band"] };
-    case "aprons":
-      return { label: "Print positions", options: ["Front"] };
     case "lessos":
       return { label: "Print positions", options: ["Full print pattern"] };
     case "bandanas":
+    case "head-wraps":
       return { label: "Print positions", options: ["Full print"] };
-    case "keyholders":
-      return { label: "Print positions", options: ["One side printed"] };
+    case "tote-bags":
+      return { label: "Print positions", options: ["One side", "Both sides"] };
+    case "corporate-suits":
+    case "jackets":
+    case "corporate-dresses-skirts":
+      return { label: "Emblem positions", options: ["Left chest only"] };
+    case "maasai-fleece":
+      return { label: "Emblem positions", options: ["Corner emblem", "Centre emblem"] };
     default:
       return {
         label: "Print positions",
-        options: ["Front only", "Back only", "Front and back"],
+        options: ["Left chest", "Right chest", "Front and back"],
       };
   }
 }
 
-/** How the quantity is counted: pieces for almost everything. */
-export function quantityUnit(product: Product): string {
-  if (product.id === "vehicle-branding") return "m²";
-  if (product.id === "street-poles") return "poles";
+/** How the quantity is counted: pieces for every garment line. */
+export function quantityUnit(): string {
   return "pieces";
 }
 
 /** Starting quantity when a line is first added to the basket. */
 export function defaultQuantity(product: Product): number {
-  if (product.id === "vehicle-branding") return 10;
-  if (product.id === "street-poles") return 10;
   return product.minimumQuantity ?? site.minimumRun;
 }
 
-/** Step for the quantity input: wraps and poles move by ones. */
-export function quantityStep(product: Product): number {
-  return product.id === "vehicle-branding" || product.id === "street-poles"
-    ? 1
-    : 100;
+/** Step for the quantity input. */
+export function quantityStep(): number {
+  return 100;
 }
 
 /** Minimum acceptable quantity for a line (1 where no minimum is published). */
@@ -222,14 +203,10 @@ export function minimumQuantity(product: Product): number {
 }
 
 /*
-  Indicative per-unit range for basket totals. Street poles are special:
-  the rate card splits them into Ksh 5,000 rental + Ksh 6,000 production,
-  and the estimator already totals them at Ksh 11,000 per pole, so the
-  basket does the same instead of quoting the rental half alone.
-  Returns null for quote-only lines.
+  Indicative per-unit range for basket totals. Returns null for quote-only
+  lines, which cannot be totalled until we price them by hand.
 */
 export function unitRange(product: Product): [number, number] | null {
-  if (product.id === "street-poles") return [11000, 11000];
   if (product.priceFrom === undefined) return null;
   return [product.priceFrom, product.priceTo ?? product.priceFrom];
 }
@@ -268,29 +245,29 @@ export function basketTotals(lines: BasketLine[]): {
 
 /*
   Extra search words per product: the occasions buyers actually type
-  ("rally", "uniform", "giveaway") rarely appear verbatim in the
+  ("uniform", "safety", "campaign") rarely appear verbatim in the
   catalogue copy, so each line carries its own vocabulary.
 */
 export const PRODUCT_SEARCH_TERMS: Record<string, string> = {
-  caps: "rally campaign giveaway field day promotion headwear",
-  "sun-visors": "rally outdoor event sun shade campaign",
-  "bucket-hats": "field day promotion campaign outdoor event",
-  "t-shirts": "uniform polo staff rally campaign branding shirt team",
-  hoodies: "staff uniform giveaway volunteers warm winter team",
-  jerseys: "team sports tournament sponsor football match",
+  "corporate-shirts-blouses": "office shirt blouse officewear staff uniform formal",
+  "corporate-suits": "suit blazer trouser office formal corporate uniform",
+  "corporate-dresses-skirts": "dress skirt officewear formal female staff uniform",
+  jackets: "softshell fleece bomber jacket outdoor staff gift",
+  "maasai-fleece": "blanket shuka throw fleece gift conference culture",
   "reflector-jackets": "hi-vis safety security field night reflective vest",
-  "half-jackets": "uniform staff guards drivers jacket team",
-  aprons: "hospitality restaurant salon supermarket promo staff uniform kitchen",
+  overalls: "dungarees workwear factory workshop site builder garage",
+  "dust-coats": "warehouse workwear long coat lab cleaner field",
+  "rain-coats": "waterproof hood rain wet season outdoor delivery",
+  scrubs: "medical nurse doctor hospital clinic healthcare theatre",
+  "school-uniforms": "school pupils students sweater shirt shorts skirt pe",
+  "hotel-uniforms": "hotel restaurant waiter housekeeping chef kitchen hospitality",
+  "cabin-crew-uniforms": "airline aviation crew flight attendant air hostess travel",
+  "polyester-caps": "rally campaign giveaway field day promotion headwear cap",
+  "polyester-tshirts": "uniform polo staff rally campaign shirt team t-shirt",
   lessos: "campaign community rally women groups events dera",
-  wristbands: "event giveaway rally entry conference festival",
-  keyholders: "corporate gift giveaway keyring branding",
-  "tote-bags": "event giveaway retail shopping conference bag carry",
-  "drawstring-bags": "gym school giveaway sports bag drawstring",
   bandanas: "rally fun run event campaign headscarf",
-  parasols: "outdoor activation campaign shade umbrella stand event",
-  umbrellas: "corporate gift rainy season activation umbrella outdoor",
-  "vehicle-branding": "fleet van wrap signage advert vehicle car stickers",
-  "street-poles": "roadside junction advertising banner pole signage",
+  "head-wraps": "headscarf scarf campaign women rally event",
+  "tote-bags": "event giveaway retail shopping conference bag carry light non-woven",
 };
 
 /** Everything a catalogue search should match against, lowercased. */
@@ -305,4 +282,3 @@ export function productSearchText(product: Product): string {
     .join(" ")
     .toLowerCase();
 }
-

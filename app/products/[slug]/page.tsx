@@ -66,7 +66,7 @@ export default function ProductPage({ params }: ProductPageProps) {
 function ProductFallback() {
   return (
     <section className="bg-surface">
-      <div className="mx-auto max-w-6xl animate-pulse px-5 py-20">
+      <div className="mx-auto max-w-7xl animate-pulse px-5 py-20">
         <div className="h-3 w-24 rounded bg-line" />
         <div className="mt-4 h-10 w-64 rounded bg-line" />
         <div className="mt-6 aspect-[4/3] max-w-xl rounded-3xl bg-line" />
@@ -155,7 +155,7 @@ async function ProductDetail({ params }: ProductPageProps) {
       />
 
       <section className="border-b border-line bg-surface">
-        <div className="mx-auto max-w-6xl px-5 py-14 sm:py-20">
+        <div className="mx-auto max-w-7xl px-5 py-14 sm:py-20">
           <nav aria-label="Breadcrumb" className="text-xs font-medium text-ink-400">
             <ol className="flex flex-wrap items-center gap-2">
               <li>
@@ -172,16 +172,17 @@ async function ProductDetail({ params }: ProductPageProps) {
 
           <div className="mt-8 grid gap-10 lg:grid-cols-[1.15fr_0.85fr] lg:items-start">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">
+              <p className="inline-flex items-center gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-brand-600">
+                <span className="h-px w-7 bg-accent-500" aria-hidden />
                 {categoryLabels[product.category]}
               </p>
-              <h1 className="mt-3 text-[clamp(2.2rem,4.6vw,3.6rem)] font-light leading-[1.03] tracking-tight text-heading">
+              <h1 className="mt-4 text-[clamp(2.3rem,4.8vw,3.8rem)] font-light leading-[1.02] tracking-[-0.02em] text-heading">
                 {product.name}
               </h1>
               <p className="mt-5 max-w-xl text-lg leading-relaxed text-ink-600">
                 {product.summary}
               </p>
-              <div className="relative mt-7 aspect-[4/3] overflow-hidden rounded-3xl border border-line bg-card">
+              <div className="relative mt-7 aspect-[4/3] overflow-hidden rounded-[2rem] bg-[#e8e1d8]">
                 <Image
                   src={productImage(product)}
                   alt={productImageAlt(product)}
@@ -230,7 +231,7 @@ async function ProductDetail({ params }: ProductPageProps) {
       </section>
 
       <section className="bg-card">
-        <div className="mx-auto max-w-6xl px-5 py-16 sm:py-20">
+        <div className="mx-auto max-w-7xl px-5 py-16 sm:py-20">
           <div className="flex flex-wrap items-end justify-between gap-4">
             <h2 className="text-[clamp(1.8rem,3.4vw,2.6rem)] font-light tracking-tight text-heading">
               Ordered with <em className="font-serif italic text-accent-500">{product.name.toLowerCase()}.</em>

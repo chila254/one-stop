@@ -7,7 +7,7 @@ import { ImageResponse } from "next/og";
   brand colours, and can never go stale against the copy on the site.
 */
 export const alt =
-  "One Stop Garments — branded apparel, campaign merchandise and signage in Kenya";
+  "One Stop Garments — corporate, safety, uniform and political apparel in Kenya";
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
 
@@ -45,7 +45,7 @@ export default function OpengraphImage() {
             Clothing that puts your name on every street.
           </div>
           <div style={{ fontSize: 32, color: "#e7eaf0", marginTop: 26 }}>
-            Corporate · Political · Promotional · Nairobi
+            Corporate · Safety · Uniforms · Political · Nairobi
           </div>
         </div>
 
@@ -59,7 +59,7 @@ export default function OpengraphImage() {
             paddingTop: 26,
           }}
         >
-          <span>Caps · T-shirts · Hoodies · Lessos · Wraps · Poles</span>
+          <span>Shirts · Suits · Jackets · Overalls · Uniforms · Caps · Lesos · Fleece · Totes</span>
           <span>From 1,000 pieces</span>
         </div>
       </div>

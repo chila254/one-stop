@@ -15,7 +15,7 @@
     --font-sans        ->  font-sans
 */
 @theme {
-  /* Purple: the main logo colour */
+  /* Purple: the main logo colour. */
   --color-brand-950: #24103d;
   --color-brand-900: #341459;
   --color-brand-800: #431d6f;
@@ -23,14 +23,22 @@
   --color-brand-600: #603a99;
   --color-brand-500: #7a55b0;
 
-  /* Orange: the logo's "Garments" accent */
+  /* Orange: the logo's "Garments" accent. */
   --color-accent-600: #d96f12;
   --color-accent-500: #f58220;
   --color-accent-400: #f99b47;
   --color-accent-100: #fde8d3;
 
-  /* Green: the logo's truck */
+  /* Green: the logo's leaf/truck accent, given its own scale so it can
+     carry a whole section instead of being a one-off detail. */
+  --color-leaf-900: #2f4a18;
+  --color-leaf-800: #3f611f;
+  --color-leaf-700: #557a29;
+  --color-leaf-600: #6fa32f;
   --color-leaf-500: #8cc63f;
+  --color-leaf-400: #a4d95e;
+  --color-leaf-300: #c4e894;
+  --color-leaf-100: #eaf5d9;
 
   /* Neutrals */
   --color-ink-900: #101828;
@@ -48,10 +56,11 @@
      values in dark mode. */
   --color-line: #e7eaf0;
 
-  --font-sans: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
-  /* Serif used only for italic accent words in headlines (inspo-style).
-     System serif stack: no font download, zero extra weight. */
-  --font-serif: Georgia, "Times New Roman", ui-serif, serif;
+  --font-sans: var(--font-dm-sans), ui-sans-serif, system-ui, sans-serif;
+  /* Editorial serif for headlines and italic accent words. */
+  --font-serif: var(--font-fraunces), Georgia, "Times New Roman", ui-serif, serif;
+  /* Technical labels and stats, as used by the reference direction. */
+  --font-mono: var(--font-space-mono), ui-monospace, SFMono-Regular, Menlo, monospace;
 }
 
 /*
@@ -75,21 +84,61 @@
   --color-brand-700: #bda6e6;
   --color-brand-600: #b49cdf;
   --color-brand-500: #9c7dd0;
+
+  --color-leaf-700: #c4e894;
+  --color-leaf-600: #a4d95e;
+  --color-leaf-500: #8cc63f;
+  --color-leaf-400: #8cc63f;
 }
 
 @layer base {
+  h1,
+  h2,
+  h3 {
+    font-family: var(--font-fraunces), Georgia, "Times New Roman", ui-serif, serif;
+    text-wrap: balance;
+  }
+
   html {
     scroll-behavior: smooth;
   }
 
   body {
     -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+    text-rendering: optimizeLegibility;
+  }
+
+  ::selection {
+    background: color-mix(in srgb, var(--color-accent-500) 28%, transparent);
+    color: var(--color-heading);
   }
 
   /* Tailwind's preflight already resets margins, so we only add what we want. */
   :focus-visible {
     outline: 2px solid var(--color-accent-500);
     outline-offset: 3px;
+  }
+}
+
+@layer utilities {
+  .section-kicker {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.75rem;
+    font-family: var(--font-mono);
+    font-size: 10px;
+    font-weight: 700;
+    letter-spacing: 0.22em;
+    text-transform: uppercase;
+    color: var(--color-brand-600);
+  }
+  .section-kicker::before {
+    content: "";
+    width: 1.75rem;
+    height: 1px;
+    background: var(--color-accent-500);
+    flex-shrink: 0;
   }
 }
 
@@ -107,17 +156,46 @@
   will-change: transform;
 }
 
+/* Scroll reveal. The class is added by components/reveal.tsx only after
+   hydration, so content remains visible without JavaScript. */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition:
+    opacity 700ms ease,
+    transform 900ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.reveal.is-revealed {
+  opacity: 1;
+  transform: none;
+}
+
 /* Videos are decorative; hide them (the poster still shows) when the
    visitor asked their OS for less motion. */
+.media-poster {
+  display: none;
+}
+
 @media (prefers-reduced-motion: reduce) {
   .media-video {
     display: none;
+  }
+
+  .media-poster {
+    display: block;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .marquee-track {
     animation: none;
+  }
+
+  .reveal {
+    opacity: 1;
+    transform: none;
+    transition: none;
   }
 
   html {

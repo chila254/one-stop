@@ -21,11 +21,10 @@ type PriceFilter = "all" | "priced" | "quote";
 type Sort = "featured" | "price-asc" | "price-desc" | "name";
 
 const categoryOrder: ProductCategory[] = [
-  "apparel",
-  "headwear",
-  "accessories",
-  "outdoor",
-  "vehicle",
+  "corporate",
+  "safety",
+  "uniforms",
+  "political",
 ];
 
 const priceFilters: { value: PriceFilter; label: string }[] = [
@@ -95,7 +94,7 @@ export default function ProductCatalogue() {
             type="search"
             value={query}
             onChange={(event) => setQuery(event.target.value)}
-            placeholder="Try “rally”, “uniform” or “giveaway”…"
+            placeholder="Try “uniform”, “safety” or “campaign”…"
             aria-label="Search products by name or use"
             className={`${fieldClass} mt-2`}
           />

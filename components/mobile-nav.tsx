@@ -8,7 +8,7 @@ import { site } from "@/data/site";
 /*
   Phone-sized menu.
 
-  On small screens the five nav links plus the quote button do not fit on one
+  On small screens the six nav links plus the quote button do not fit on one
   row, and because the header is sticky every extra row costs screen space on
   every page. So below 640px they move into this panel instead.
 
@@ -37,7 +37,7 @@ export default function MobileNav() {
         aria-expanded={open}
         aria-controls="mobile-menu"
         aria-label={open ? "Close menu" : "Open menu"}
-        className="flex size-11 items-center justify-center rounded-full border border-line text-heading transition-colors hover:border-brand-500"
+        className="flex size-11 items-center justify-center rounded-full border border-white/20 text-white transition-colors hover:border-white/50 hover:bg-white/5"
       >
         <svg
           aria-hidden="true"
@@ -45,7 +45,7 @@ export default function MobileNav() {
           className="size-5"
           fill="none"
           stroke="currentColor"
-          strokeWidth="2"
+          strokeWidth="1.8"
           strokeLinecap="round"
         >
           {open ? (
@@ -59,16 +59,16 @@ export default function MobileNav() {
       {open && (
         <div
           id="mobile-menu"
-          className="absolute inset-x-0 top-full border-b border-line bg-card shadow-lg shadow-ink-900/5"
+          className="absolute inset-x-0 top-full border-b border-white/10 bg-brand-950/98 shadow-2xl backdrop-blur-md"
         >
-          <nav aria-label="Main" className="mx-auto max-w-6xl px-5 py-4">
-            <ul className="divide-y divide-line">
+          <nav aria-label="Main" className="mx-auto max-w-6xl px-5 py-5 sm:px-6">
+            <ul className="divide-y divide-white/10">
               {navLinks.map((link) => (
                 <li key={link.href}>
                   <Link
                     href={link.href}
                     onClick={() => setOpen(false)}
-                    className="block py-3.5 text-base font-medium text-heading"
+                    className="block py-3.5 text-[15px] font-medium tracking-wide text-white/85 transition-colors hover:text-white"
                   >
                     {link.label}
                   </Link>
@@ -76,20 +76,21 @@ export default function MobileNav() {
               ))}
             </ul>
 
-            <Link
-              href="/quote"
-              onClick={() => setOpen(false)}
-              className="mt-4 block rounded-full bg-accent-500 px-5 py-3 text-center text-sm font-semibold text-brand-950"
-            >
-              Get a quote
-            </Link>
-
-            <a
-              href={`tel:${site.phones[0].replace(/\s+/g, "")}`}
-              className="mt-3 block pb-2 text-center text-sm text-ink-600"
-            >
-              Call {site.phones[0]}
-            </a>
+            <div className="mt-5 grid gap-3">
+              <Link
+                href="/quote"
+                onClick={() => setOpen(false)}
+                className="block rounded-full bg-accent-500 px-5 py-3.5 text-center text-[11px] font-bold uppercase tracking-[0.18em] text-brand-950 transition-colors hover:bg-accent-400"
+              >
+                Request a quote
+              </Link>
+              <a
+                href={`tel:${site.phones[0].replace(/\s+/g, "")}`}
+                className="block rounded-full border border-white/20 px-5 py-3.5 text-center text-sm font-medium text-white/80 transition-colors hover:border-white/40 hover:text-white"
+              >
+                Call {site.phones[0]}
+              </a>
+            </div>
           </nav>
         </div>
       )}

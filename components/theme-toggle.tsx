@@ -29,7 +29,7 @@ export default function ThemeToggle() {
       onClick={toggleTheme}
       aria-label="Switch between light and dark mode"
       title="Switch between light and dark mode"
-      className="flex size-11 shrink-0 items-center justify-center rounded-full border border-line text-heading transition-colors hover:border-brand-500"
+      className="flex size-11 shrink-0 items-center justify-center rounded-full border border-white/20 text-white/80 transition-colors hover:border-white/50 hover:bg-white/5 hover:text-white"
     >
       {/* Moon shows in light mode, sun in dark mode. */}
       <svg
