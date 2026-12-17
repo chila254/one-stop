@@ -48,8 +48,8 @@ export const work: WorkItem[] = [
     outcome: "A four-piece kit, packed flat for courier",
     description:
       "Maasai fleece, cap, tote bag and head wrap in one kit — packed flat, labelled by branch, and restocked every quarter as the network grew.",
-    image: "/work/merchandise-kit.webp",
-    alt: "Flat-lay of a navy cap, white T-shirt, canvas tote and printed accessories, all carrying the same orange mark",
+    image: "/work/corporate-onboarding.webp",
+    alt: "A fictional Kenyan office worker in a tailored white corporate shirt holding a folded Maasai-pattern fleece blanket",
     products: ["maasai-fleece", "polyester-caps", "tote-bags", "head-wraps"],
   },
   {

@@ -35,8 +35,8 @@ export const categoryLabels: Record<ProductCategory, string> = {
 };
 
 /**
- * Where a product's photograph lives. Every line has a matching file in
- * /public/products named after its id, so nothing else needs a path field.
+ * Where a product's photograph lives. Every product has a matching file in
+ * /public/products named after its id.
  */
 export function productImage(product: Product): string {
   return `/products/${product.id}.webp`;
@@ -44,7 +44,7 @@ export function productImage(product: Product): string {
 
 /** Describes the photo for screen readers and image search. */
 export function productImageAlt(product: Product): string {
-  return `${product.name} in a studio shot, made for One Stop Garments`;
+  return `${product.name} — made by One Stop Garments, Nairobi`;
 }
 
 export const products: Product[] = [

@@ -1,280 +1,276 @@
 import Image from "next/image";
 import Link from "next/link";
-import MediaVideo from "@/components/media-video";
 import Reveal from "@/components/reveal";
-import { products } from "@/data/products";
-import { services } from "@/data/services";
+import HeroReel from "@/components/hero-reel";
+import FaqAccordion from "@/components/faq-accordion";
 import { site } from "@/data/site";
 
-const stats = [
-  { value: site.minimumRun.toLocaleString(), label: "Minimum pieces per run" },
-  { value: String(products.length), label: "Apparel & fabric product lines" },
-  { value: "4", label: "Collections: corporate, safety, uniforms, political" },
+/* ─────────────────────────────────────────────
+   Static data
+───────────────────────────────────────────── */
+
+/* Hero reel slides — model photography */
+const heroSlides = [
+  { src: "/heroes/hero-corp-woman.webp",    alt: "Woman in a tailored navy corporate suit" },
+  { src: "/heroes/hero-corp-man.webp",      alt: "Man in a charcoal corporate suit" },
+  { src: "/heroes/hero-corp-dress.webp",    alt: "Woman in a charcoal corporate skirt and blazer" },
+  { src: "/heroes/hero-guard-woman.webp",   alt: "Woman in a navy security guard uniform" },
+  { src: "/heroes/hero-guard-man.webp",     alt: "Man in a navy security guard uniform" },
 ];
 
-const proofPoints = [
-  "Made in our Nairobi workshop",
-  "Printed, embroidered & stitched in-house",
-  "Packed by size and delivered nationwide",
+const collections = [
+  {
+    id: "corporate",
+    label: "Corporate",
+    description: "Shirts, blouses, suits, dresses, skirts & jackets for office and front-of-house teams.",
+    image: "/products/corporate-shirts-blouses.webp",
+    alt: "Woman in a tailored white corporate shirt",
+    href: "/products#cat-corporate",
+    accent: "bg-brand-900",
+    items: ["Shirts & blouses", "Suits", "Dresses & skirts", "Jackets", "Maasai fleece"],
+  },
+  {
+    id: "safety",
+    label: "Safety",
+    description: "Hard-wearing workwear for field, workshop and site crews.",
+    image: "/products/reflector-jackets.webp",
+    alt: "Man in a high-visibility yellow reflector jacket",
+    href: "/products#cat-safety",
+    accent: "bg-leaf-700",
+    items: ["Reflector jackets", "Overalls", "Dust coats", "Rain coats"],
+  },
+  {
+    id: "uniforms",
+    label: "Uniforms",
+    description: "Complete uniform programmes for clinics, schools, hotels and airlines.",
+    image: "/products/scrubs.webp",
+    alt: "Healthcare worker in teal medical scrubs",
+    href: "/products#cat-uniforms",
+    accent: "bg-accent-500",
+    items: ["Scrubs", "School uniforms", "Hotel uniforms", "Cabin crew"],
+  },
+  {
+    id: "political",
+    label: "Political",
+    description: "High-volume campaign items — caps, T-shirts, lesos, bandanas & tote bags.",
+    image: "/products/polyester-caps.webp",
+    alt: "Man wearing a navy polyester cap with an orange logo",
+    href: "/products#cat-political",
+    accent: "bg-brand-950",
+    items: ["Caps", "T-shirts", "Lesos", "Bandanas", "Head wraps", "Tote bags"],
+  },
+];
+
+const featuredProducts = [
+  { src: "/products/corporate-shirts-blouses.webp", label: "Corporate shirts",  href: "/products/corporate-shirts-blouses" },
+  { src: "/products/overalls.webp",                 label: "Overalls",          href: "/products/overalls" },
+  { src: "/products/school-uniforms.webp",          label: "School uniforms",   href: "/products/school-uniforms" },
+  { src: "/products/polyester-tshirts.webp",        label: "Campaign T-shirts", href: "/products/polyester-tshirts" },
+  { src: "/products/tote-bags.webp",                label: "Tote bags",         href: "/products/tote-bags" },
+];
+
+/* Why choose us */
+const trustPillars = [
+  {
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+      </svg>
+    ),
+    title: "Quality you can see",
+    body: "Every order goes through fabric checks, stitching verification and a final inspection before it leaves the workshop. If it doesn't meet the standard, it doesn't ship.",
+    bullets: ["Fabric and weight checked on arrival", "Stitching and finish inspected per piece", "Packed by size and labelled for delivery"],
+  },
+  {
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <circle cx="12" cy="12" r="10" />
+        <path d="M12 6v6l4 2" />
+      </svg>
+    ),
+    title: "Reliable timelines",
+    body: "We give you a production date at the quote stage and work backwards from your deadline. If anything changes we tell you early — not the day before collection.",
+    bullets: ["Written timeline at every stage", "Sample approval before full production", "On-time delivery or early communication"],
+  },
+  {
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M20.84 4.61a5.5 5.5 0 0 0-7.78 0L12 5.67l-1.06-1.06a5.5 5.5 0 0 0-7.78 7.78l1.06 1.06L12 21.23l7.78-7.78 1.06-1.06a5.5 5.5 0 0 0 0-7.78z" />
+      </svg>
+    ),
+    title: "Fabric that fits the job",
+    body: "We select fabric that suits the work — not just the look. Each product line uses materials chosen for durability, comfort and washability in real working conditions.",
+    bullets: ["Fabric matched to the garment's end use", "Consistent weight and weave across the run", "Options for different climates and shift lengths"],
+  },
+  {
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2" /><circle cx="9" cy="7" r="4" /><path d="M23 21v-2a4 4 0 0 0-3-3.87" /><path d="M16 3.13a4 4 0 0 1 0 7.75" />
+      </svg>
+    ),
+    title: "One team, one contact",
+    body: "From the first quote to the final delivery, you deal with one person who knows your order. No call centres, no being passed around — just a direct line to the people doing the work.",
+    bullets: ["Single point of contact per order", "Direct WhatsApp line", "Responsive within the same business day"],
+  },
+  {
+    icon: (
+      <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round">
+        <rect x="1" y="3" width="15" height="13" rx="1" /><path d="M16 8h4l3 3v4h-7V8z" /><circle cx="5.5" cy="18.5" r="2.5" /><circle cx="18.5" cy="18.5" r="2.5" />
+      </svg>
+    ),
+    title: "Delivered across Kenya",
+    body: "We pack finished orders by size and branch, then deliver to all 47 counties. If you're in Nairobi, collect from our Kilome Road workshop — or we come to you.",
+    bullets: ["All 47 counties covered", "Packed by size and location", "Collect or delivery — your choice"],
+  },
+];
+
+/* Scrolling ticker items */
+const tickerItems = [
+  "Corporate shirts", "Safety overalls", "School uniforms", "Hotel uniforms",
+  "Reflector jackets", "Campaign caps", "Medical scrubs", "Tote bags",
+  "Cabin crew wear", "Dust coats", "Lesos & head wraps", "Maasai fleece",
+  "Corporate suits", "Rain coats", "Cabin crew uniforms", "Polyester T-shirts",
 ];
 
 const processSteps = [
-  {
-    number: "01",
-    title: "Brief & quote",
-    description:
-      "Share quantities, product mix, artwork and the date you need the order. We reply with pricing and a production timeline.",
-  },
-  {
-    number: "02",
-    title: "Sample & approval",
-    description:
-      "We confirm fabric, colours, sizing and logo placement before production starts, so the full run matches what you expect.",
-  },
-  {
-    number: "03",
-    title: "Make, finish, pack",
-    description:
-      "Cutting, printing, embroidery, stitching and packing happen under one roof for consistent quality and faster turnaround.",
-  },
-  {
-    number: "04",
-    title: "Deliver",
-    description:
-      "Collect from Kilome Road, Nairobi, or have the finished order delivered to your team anywhere in Kenya.",
-  },
+  { n: "01", title: "Brief & quote",      body: "Share quantities, product mix, artwork and your deadline. We reply with pricing and a production timeline, usually within 24 hours." },
+  { n: "02", title: "Sample & approval",  body: "We confirm fabric, colour, sizing and logo placement on a physical sample before the full run is cut." },
+  { n: "03", title: "Make, finish, pack", body: "Cutting, stitching and packing all happen under one roof in our Nairobi workshop. Logo application — embroidery or print — is added on request." },
+  { n: "04", title: "Deliver",            body: "Collect from Kilome Road, Nairobi, or have the finished order delivered to your team anywhere in Kenya." },
 ];
 
-const fabricItems = [
-  {
-    image: "/products/tote-bags.webp",
-    title: "Tote bags",
-    meta: "Light material, branded for events and campaigns",
-  },
-  {
-    image: "/products/maasai-fleece.webp",
-    title: "Maasai fleece",
-    meta: "Warm fabric pieces for teams and gifting",
-  },
-  {
-    image: "/products/lessos.webp",
-    title: "Lesos & wraps",
-    meta: "Printed fabric items made for colour and movement",
-  },
-];
-
-const workHighlights = [
-  {
-    href: "/work",
-    image: "/work/corporate-team.webp",
-    eyebrow: "Corporate",
-    title: "A consistent look for front-facing teams",
-    alt: "Two staff in matching purple corporate shirts at an office reception desk",
-  },
-  {
-    href: "/work",
-    image: "/products/reflector-jackets.webp",
-    eyebrow: "Safety",
-    title: "Workwear built to be seen and worn hard",
-    alt: "A high-visibility yellow reflector jacket with reflective strips",
-  },
-  {
-    href: "/campaign",
-    image: "/work/campaign-crowd.webp",
-    eyebrow: "Political",
-    title: "Campaign apparel ready for the crowd",
-    alt: "A crowd in matching campaign caps and printed T-shirts at a rally",
-  },
-];
-
-function Accent({ children }: { children: React.ReactNode }) {
-  return <em className="font-serif font-normal italic text-accent-500">{children}</em>;
-}
-
-function SectionLabel({ children, dark = false }: { children: React.ReactNode; dark?: boolean }) {
-  return (
-    <p className={`inline-flex items-center gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.22em] ${dark ? "text-accent-400" : "text-brand-700"}`}>
-      <span className={`h-px w-7 ${dark ? "bg-accent-400" : "bg-accent-500"}`} aria-hidden />
-      {children}
-    </p>
-  );
-}
-
+/* ─────────────────────────────────────────────
+   Page
+───────────────────────────────────────────── */
 export default function HomePage() {
   return (
     <>
-      {/* Hero */}
-      <section className="relative isolate overflow-hidden bg-brand-950 text-white">
-        <div className="absolute inset-0 -z-10">
-          <MediaVideo
-            src="/video/hero-uniforms.mp4"
-            srcWebm="/video/hero-uniforms.webm"
-            poster="/products/hotel-uniforms.webp"
-            alt="A cinematic sequence of uniforms being made and worn — corporate wear, safety gear, school and hotel uniforms, and campaign apparel."
-            priority
-            sizes="100vw"
-            className="size-full"
+      {/* ══════════════════════════════════════
+          HERO
+      ══════════════════════════════════════ */}
+      <section className="relative overflow-hidden bg-brand-950 text-white min-h-[90svh]">
+        {/* Full-bleed image reel background */}
+        <div className="absolute inset-0 z-0">
+          <HeroReel
+            slides={heroSlides}
+            label="A showcase reel of One Stop Garments apparel — corporate wear, safety gear, uniforms and campaign items made in Nairobi."
           />
-          <div className="absolute inset-0 bg-brand-950/35" />
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-950/85 via-brand-950/45 to-brand-950/10" />
-          <div className="absolute inset-0 bg-gradient-to-t from-brand-950 via-brand-950/20 to-transparent" />
         </div>
 
-        <div className="mx-auto flex min-h-[88svh] max-w-7xl flex-col justify-end px-5 pb-10 pt-32 sm:px-6 sm:pb-14 lg:min-h-[92svh]">
-          <div className="max-w-4xl">
-            <p className="inline-flex items-center gap-3 rounded-full border border-white/15 bg-white/5 px-4 py-2 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/85 backdrop-blur-md">
-              <span className="relative flex size-2" aria-hidden>
-                <span className="absolute inline-flex size-full animate-ping rounded-full bg-accent-400 opacity-70" />
-                <span className="relative inline-flex size-2 rounded-full bg-accent-400" />
-              </span>
-              Apparel manufacturer in Nairobi
-            </p>
+        {/* Scrim for legibility */}
+        <div className="absolute inset-0 z-10 bg-gradient-to-t from-brand-950/85 via-brand-950/40 to-brand-950/20 pointer-events-none" />
 
-            <h1 className="mt-7 max-w-4xl text-[clamp(2.8rem,7vw,6.6rem)] font-light leading-[0.94] tracking-[-0.03em]">
-              Apparel made for
-              <span className="block">
-                work, teams and <Accent>the moment.</Accent>
-              </span>
-            </h1>
+        {/* Content */}
+        <div className="relative z-20 mx-auto flex min-h-[90svh] max-w-7xl flex-col justify-end px-5 pb-16 pt-32 sm:px-6 sm:pb-20 lg:px-8">
+          <p className="inline-flex items-center gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-accent-400">
+            <span className="h-px w-7 bg-accent-400" aria-hidden />
+            Apparel manufacturer · Nairobi
+          </p>
 
-            <p className="mt-7 max-w-2xl text-base leading-relaxed text-ink-100/82 sm:text-lg">
-              We make and supply corporate wear, safety gear, uniforms and
-              political campaign apparel — including fabric items like tote bags,
-              lesos and Maasai fleece — for organisations across Kenya.
-            </p>
+          <h1 className="mt-6 max-w-3xl text-[clamp(2.6rem,5.5vw,5rem)] font-light leading-[0.95] tracking-[-0.03em]">
+            Apparel made
+            <br />
+            for work, teams
+            <br />
+            <em className="font-serif font-normal italic text-accent-400">
+              and the moment.
+            </em>
+          </h1>
 
-            <div className="mt-10 flex flex-wrap items-center gap-4">
-              <Link
-                href="/quote"
-                className="inline-flex items-center rounded-full bg-accent-500 px-8 py-4 text-sm font-semibold text-brand-950 transition-all duration-200 hover:bg-accent-400 hover:shadow-[0_0_0_5px_rgba(245,130,32,0.16)]"
-              >
-                Request a quote
-              </Link>
-              <Link
-                href="/products"
-                className="inline-flex items-center gap-2 rounded-full border border-white/30 px-8 py-4 text-sm font-semibold text-white transition-colors hover:border-white/70 hover:bg-white/8"
-              >
-                Explore the catalogue
-                <span aria-hidden>→</span>
-              </Link>
-            </div>
-          </div>
+          <p className="mt-7 max-w-xl text-base leading-relaxed text-white/80">
+            We make corporate wear, safety gear, uniforms and campaign
+            apparel — including tote bags, lesos and Maasai fleece — for
+            organisations across Kenya.
+          </p>
 
-          <div className="mt-14 grid gap-8 border-t border-white/12 pt-7 lg:grid-cols-[1fr_auto] lg:items-end">
-            <ul className="flex flex-wrap gap-x-6 gap-y-3 font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-white/70">
-              {proofPoints.map((point) => (
-                <li key={point} className="flex items-center gap-2">
-                  <span className="size-1 rounded-full bg-accent-400" aria-hidden />
-                  {point}
-                </li>
-              ))}
-            </ul>
-
-            <dl className="grid grid-cols-3 gap-6 sm:gap-10">
-              {stats.map((stat, index) => (
-                <div key={stat.label} className="min-w-0">
-                  <dt className="sr-only">{stat.label}</dt>
-                  <dd className={`text-[clamp(1.5rem,2.6vw,2.2rem)] font-light leading-none ${["text-accent-400", "text-white", "text-leaf-400"][index]}`}>
-                    {stat.value}
-                  </dd>
-                  <p className="mt-2 max-w-[11rem] text-[11px] leading-snug text-white/60">{stat.label}</p>
-                </div>
-              ))}
-            </dl>
-          </div>
-        </div>
-
-        <a
-          href="#collections"
-          className="absolute bottom-8 right-6 hidden items-center gap-3 font-mono text-[10px] font-bold uppercase tracking-[0.2em] text-white/55 transition-colors hover:text-white sm:inline-flex"
-        >
-          Scroll
-          <span className="flex h-10 w-6 items-start justify-center rounded-full border border-white/25 p-1.5">
-            <span className="size-1 animate-bounce rounded-full bg-white/80" />
-          </span>
-        </a>
-      </section>
-
-      {/* Intro */}
-      <section className="bg-surface">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-6 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
-          <Reveal>
-            <SectionLabel>What we make</SectionLabel>
-            <h2 className="mt-5 max-w-3xl text-[clamp(2rem,4.5vw,3.7rem)] font-light leading-[1.06] tracking-[-0.02em] text-heading">
-              Clothes for the people who carry your name, your work and your <Accent>message.</Accent>
-            </h2>
-          </Reveal>
-          <Reveal delay={120} className="lg:justify-self-end">
-            <p className="max-w-md text-base leading-relaxed text-ink-600">
-              From office teams and site crews to schools, hospitality staff and
-              campaign mobilisation, we produce apparel that looks consistent,
-              wears well, and is ready for real use.
-            </p>
+          <div className="mt-10 flex flex-wrap gap-3">
+            <Link
+              href="/quote"
+              className="inline-flex items-center rounded-full bg-accent-500 px-7 py-3.5 text-sm font-semibold text-brand-950 transition-all hover:bg-accent-400 hover:shadow-[0_0_0_4px_rgba(245,130,32,0.2)]"
+            >
+              Request a quote
+            </Link>
             <Link
               href="/products"
-              className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 underline decoration-accent-500 decoration-2 underline-offset-4 transition-colors hover:text-heading"
+              className="inline-flex items-center gap-2 rounded-full border border-white/25 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/8"
             >
-              See all {products.length} product lines <span aria-hidden>→</span>
+              Browse catalogue →
             </Link>
-          </Reveal>
+          </div>
+
+          <p className="mt-10 font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-white/50">
+            One Stop Garments · bespoke apparel manufacturing · trusted to dress leading organisations
+          </p>
         </div>
       </section>
-      {/* Collections */}
-      <section id="collections" className="scroll-mt-24 bg-card">
+
+      {/* ══════════════════════════════════════
+          SCROLLING TICKER
+      ══════════════════════════════════════ */}
+      <div className="overflow-hidden border-y border-line bg-card py-4" aria-hidden>
+        <div className="marquee-track flex w-max items-center gap-8">
+          {[...tickerItems, ...tickerItems].map((item, i) => (
+            <span key={i} className="flex items-center gap-8 whitespace-nowrap font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-ink-400">
+              {item}
+              <span className="size-1.5 rounded-full bg-accent-500" />
+            </span>
+          ))}
+        </div>
+      </div>
+
+      {/* ══════════════════════════════════════
+          COLLECTIONS
+      ══════════════════════════════════════ */}
+      <section id="collections" className="scroll-mt-20 bg-surface">
         <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24">
-          <Reveal className="flex flex-col gap-6 border-b border-line pb-10 lg:flex-row lg:items-end lg:justify-between">
+          <Reveal className="flex flex-col gap-5 sm:flex-row sm:items-end sm:justify-between">
             <div>
-              <SectionLabel>Collections</SectionLabel>
-              <h2 className="mt-5 max-w-3xl text-[clamp(2rem,4.5vw,3.6rem)] font-light leading-[1.06] tracking-[-0.02em] text-heading">
-                Four collections. <Accent>One maker.</Accent>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-brand-600">
+                Collections
+              </p>
+              <h2 className="mt-4 text-[clamp(2rem,4vw,3.2rem)] font-light leading-[1.06] tracking-tight text-heading">
+                Four collections.{" "}
+                <em className="font-serif font-normal italic text-accent-500">One maker.</em>
               </h2>
             </div>
-            <p className="max-w-md text-sm leading-relaxed text-ink-600">
-              The focus is apparel and fabric-made items — the pieces your team
-              wears, carries and uses. Every line can be produced in your colours
-              and finished with your logo.
-            </p>
+            <Link href="/products" className="shrink-0 text-sm font-semibold text-brand-700 underline decoration-accent-500 underline-offset-4 hover:text-heading">
+              Browse all 19 products →
+            </Link>
           </Reveal>
 
-          <div className="mt-10 grid gap-5 md:grid-cols-2 xl:grid-cols-4">
-            {services.map((service, index) => (
-              <Reveal key={service.id} delay={index * 70}>
+          <div className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-4">
+            {collections.map((col, i) => (
+              <Reveal key={col.id} delay={i * 60}>
                 <Link
-                  href={service.audience === 'political' ? '/campaign' : `/products#${service.id}`}
-                  className="group flex h-full flex-col overflow-hidden rounded-[1.75rem] border border-line bg-surface transition-all duration-300 hover:-translate-y-1 hover:shadow-[0_24px_60px_-24px_rgba(52,20,89,0.28)]"
+                  href={col.href}
+                  className="group flex h-full flex-col overflow-hidden rounded-2xl border border-line bg-card transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_16px_40px_-12px_rgba(52,20,89,0.18)]"
                 >
-                  <div className="relative aspect-[4/5] overflow-hidden bg-[#e8e1d8]">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-[#efeae2]">
                     <Image
-                      src={service.image}
-                      alt={service.imageAlt}
+                      src={col.image}
+                      alt={col.alt}
                       fill
-                      sizes="(max-width: 768px) 100vw, (max-width: 1280px) 50vw, 25vw"
-                      className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.04]"
+                      sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 25vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
                     />
-                    <div className="absolute inset-0 bg-gradient-to-t from-brand-950/70 via-brand-950/10 to-transparent" />
-                    <div className="absolute left-5 top-5 font-mono text-[10px] font-bold tracking-[0.2em] text-white/75">
-                      0{index + 1}
-                    </div>
-                    <div className="absolute inset-x-0 bottom-0 p-6">
-                      <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-accent-300">
-                        {service.items.length} product lines
-                      </p>
-                      <h3 className="mt-2 font-serif text-3xl font-normal tracking-tight text-white">
-                        {service.title}
-                      </h3>
+                    <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-950/80 to-transparent p-5 pt-10">
+                      <span className={`inline-block rounded-full px-3 py-1 font-mono text-[9px] font-bold uppercase tracking-[0.16em] text-white ${col.accent}`}>
+                        {col.label}
+                      </span>
                     </div>
                   </div>
-                  <div className="flex flex-1 flex-col p-6">
-                    <p className="text-sm leading-relaxed text-ink-600">{service.description}</p>
-                    <ul className="mt-5 flex flex-wrap gap-2">
-                      {service.items.slice(0, 4).map((item) => (
-                        <li key={item} className="rounded-full border border-line bg-card px-3 py-1 text-[11px] font-medium text-ink-600">
+                  <div className="flex flex-1 flex-col p-5">
+                    <p className="text-sm leading-relaxed text-ink-600">{col.description}</p>
+                    <ul className="mt-4 flex flex-wrap gap-1.5">
+                      {col.items.map((item) => (
+                        <li key={item} className="rounded-full border border-line bg-surface px-2.5 py-1 text-[10px] font-medium text-ink-600">
                           {item}
                         </li>
                       ))}
                     </ul>
-                    <span className="mt-6 inline-flex items-center gap-2 text-sm font-semibold text-brand-700 transition-colors group-hover:text-heading">
-                      Explore {service.title.toLowerCase()} <span aria-hidden className="transition-transform duration-200 group-hover:translate-x-1">→</span>
+                    <span className="mt-5 inline-flex items-center gap-1.5 text-xs font-semibold text-brand-700 transition-colors group-hover:text-heading">
+                      Explore {col.label.toLowerCase()}
+                      <span aria-hidden className="transition-transform duration-150 group-hover:translate-x-0.5">→</span>
                     </span>
                   </div>
                 </Link>
@@ -284,166 +280,43 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* Fabric / made from fabric */}
-      <section className="border-y border-brand-950/10 bg-[#ebe5da]">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-6 sm:py-24 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
-          <Reveal>
-            <SectionLabel>Fabric-made items</SectionLabel>
-            <h2 className="mt-5 max-w-xl text-[clamp(2rem,4.4vw,3.5rem)] font-light leading-[1.06] tracking-[-0.02em] text-heading">
-              More than uniforms. <Accent>Made from fabric.</Accent>
-            </h2>
-            <p className="mt-5 max-w-lg text-base leading-relaxed text-ink-600">
-              We also produce fabric items that support campaigns, events and
-              everyday brand visibility — tote bags, Maasai fleece, lesos, head
-              wraps and bandanas. Practical, visible, and made to order.
-            </p>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Link href="/products#political" className="rounded-full bg-brand-950 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:bg-brand-800">
-                See fabric products
-              </Link>
-              <Link href="/campaign" className="rounded-full border border-brand-950/20 px-7 py-3.5 text-sm font-semibold text-heading transition-colors hover:border-brand-950/45">
-                Campaign items
-              </Link>
-            </div>
-          </Reveal>
-
-          <Reveal delay={100} className="grid gap-4 sm:grid-cols-3">
-            {fabricItems.map((item) => (
-              <div key={item.title} className="group overflow-hidden rounded-3xl border border-brand-950/10 bg-card">
-                <div className="relative aspect-[4/5] overflow-hidden bg-surface">
-                  <Image src={item.image} alt={item.title} fill sizes="(max-width: 640px) 100vw, 33vw" className="object-cover transition-transform duration-700 group-hover:scale-[1.03]" />
-                </div>
-                <div className="p-5">
-                  <h3 className="font-serif text-2xl font-normal tracking-tight text-heading">{item.title}</h3>
-                  <p className="mt-2 text-sm leading-relaxed text-ink-600">{item.meta}</p>
-                </div>
-              </div>
-            ))}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Campaign / political highlight */}
-      <section className="relative isolate overflow-hidden bg-brand-950 text-white">
-        <div className="absolute inset-0 -z-10">
-          <MediaVideo
-            src="/video/campaign.mp4"
-            poster="/images/campaign-rally.jpg"
-            alt="A crowd in matching printed campaign T-shirts at a rally"
-            sizes="100vw"
-            className="size-full"
-          />
-          <div className="absolute inset-0 bg-brand-950/55" />
-          <div className="absolute inset-0 bg-gradient-to-r from-brand-950 via-brand-950/75 to-brand-950/20" />
-        </div>
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-6 sm:py-24 lg:grid-cols-[1.1fr_0.9fr] lg:items-end">
-          <Reveal>
-            <SectionLabel dark>Political & campaign apparel</SectionLabel>
-            <h2 className="mt-5 max-w-3xl text-[clamp(2.1rem,4.8vw,4rem)] font-light leading-[1.03] tracking-[-0.02em]">
-              Built for visibility. <Accent>Ready for the crowd.</Accent>
-            </h2>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-100/80">
-              Polyester caps, T-shirts, lesos, bandanas, head wraps and light tote
-              bags — produced in volume, in your colours, and packed for easy distribution.
-            </p>
-            <div className="mt-9 flex flex-wrap gap-3">
-              <Link href="/campaign" className="rounded-full bg-accent-500 px-8 py-3.5 text-sm font-semibold text-brand-950 transition-colors hover:bg-accent-400">
-                See campaign pricing
-              </Link>
-              <Link href="/products#political" className="rounded-full border border-white/30 px-8 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/70 hover:bg-white/10">
-                View political products
-              </Link>
-            </div>
-          </Reveal>
-
-          <Reveal delay={100} className="grid grid-cols-2 gap-3 sm:gap-4">
-            {[
-              { label: "Polyester caps", value: "From Ksh 150" },
-              { label: "Polyester T-shirts", value: "From Ksh 200" },
-              { label: "Lesos", value: "From Ksh 450" },
-              { label: "Tote bags", value: "Light material" },
-            ].map((item) => (
-              <div key={item.label} className="rounded-2xl border border-white/12 bg-white/6 p-5 backdrop-blur-sm">
-                <p className="text-sm font-semibold text-white">{item.label}</p>
-                <p className="mt-2 font-mono text-[11px] uppercase tracking-[0.12em] text-accent-300">{item.value}</p>
-              </div>
-            ))}
-          </Reveal>
-        </div>
-      </section>
-
-      {/* Workshop / process */}
-      <section id="process" className="scroll-mt-24 bg-surface">
-        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24">
-          <div className="grid gap-10 lg:grid-cols-2 lg:items-center">
-            <Reveal className="relative overflow-hidden rounded-[2rem] bg-brand-950">
-              <MediaVideo
-                src="/video/craft.mp4"
-                poster="/images/merch-flatlay.jpg"
-                alt="A flat-lay of printed merchandise followed by a team wearing matching printed polos"
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="aspect-[4/5] sm:aspect-[5/4]"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-brand-950/55 via-transparent to-transparent" />
-              <div className="absolute bottom-6 left-6 right-6 flex items-end justify-between gap-4">
-                <p className="max-w-xs font-serif text-2xl leading-tight text-white sm:text-3xl">
-                  Made in Nairobi. <span className="italic text-accent-400">Delivered across Kenya.</span>
-                </p>
-              </div>
-            </Reveal>
-
-            <Reveal delay={100}>
-              <SectionLabel>How we work</SectionLabel>
-              <h2 className="mt-5 max-w-xl text-[clamp(2rem,4.4vw,3.5rem)] font-light leading-[1.06] tracking-[-0.02em] text-heading">
-                A clear process from brief to <Accent>delivery.</Accent>
-              </h2>
-              <p className="mt-5 max-w-lg text-base leading-relaxed text-ink-600">
-                You bring the requirement. We handle the making — with clear
-                communication, practical timelines, and consistent finishing.
-              </p>
-
-              <ol className="mt-10 space-y-0 divide-y divide-line border-y border-line">
-                {processSteps.map((step) => (
-                  <li key={step.number} className="grid grid-cols-[auto_1fr] gap-5 py-6">
-                    <span className="font-mono text-[11px] font-bold tracking-[0.16em] text-accent-600">{step.number}</span>
-                    <div>
-                      <h3 className="text-base font-semibold text-heading">{step.title}</h3>
-                      <p className="mt-2 text-sm leading-relaxed text-ink-600">{step.description}</p>
-                    </div>
-                  </li>
-                ))}
-              </ol>
-            </Reveal>
-          </div>
-        </div>
-      </section>
-
-      {/* Work / proof */}
-      <section id="work" className="scroll-mt-24 bg-card">
-        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24">
-          <Reveal className="flex flex-col gap-6 lg:flex-row lg:items-end lg:justify-between">
+      {/* ══════════════════════════════════════
+          FEATURED PRODUCTS STRIP
+      ══════════════════════════════════════ */}
+      <section className="border-y border-line bg-card">
+        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20">
+          <Reveal className="flex items-baseline justify-between gap-4">
             <div>
-              <SectionLabel>Selected work</SectionLabel>
-              <h2 className="mt-5 max-w-2xl text-[clamp(2rem,4.4vw,3.5rem)] font-light leading-[1.06] tracking-[-0.02em] text-heading">
-                Made to be worn. <Accent>Made to be seen.</Accent>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-brand-600">
+                From the catalogue
+              </p>
+              <h2 className="mt-3 text-[clamp(1.8rem,3.5vw,2.8rem)] font-light leading-tight tracking-tight text-heading">
+                A few of our{" "}
+                <em className="font-serif font-normal italic text-accent-500">most popular lines.</em>
               </h2>
             </div>
-            <Link href="/work" className="inline-flex items-center gap-2 text-sm font-semibold text-brand-700 underline decoration-accent-500 decoration-2 underline-offset-4 transition-colors hover:text-heading">
-              View all work <span aria-hidden>→</span>
+            <Link href="/products" className="shrink-0 text-sm font-semibold text-brand-700 underline decoration-accent-500 underline-offset-4 hover:text-heading">
+              See all 19 →
             </Link>
           </Reveal>
 
-          <div className="mt-10 grid gap-5 lg:grid-cols-3">
-            {workHighlights.map((item, index) => (
-              <Reveal key={item.title} delay={index * 80}>
-                <Link href={item.href} className="group block overflow-hidden rounded-[1.75rem] border border-line bg-surface">
-                  <div className="relative aspect-[4/3] overflow-hidden bg-[#e8e1d8]">
-                    <Image src={item.image} alt={item.alt} fill sizes="(max-width: 1024px) 100vw, 33vw" className="object-cover transition-transform duration-700 ease-out group-hover:scale-[1.03]" />
-                    <div className="absolute inset-0 bg-gradient-to-t from-brand-950/35 to-transparent opacity-0 transition-opacity duration-300 group-hover:opacity-100" />
+          <div className="mt-8 grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-5">
+            {featuredProducts.map((p, i) => (
+              <Reveal key={p.href} delay={i * 50}>
+                <Link href={p.href} className="group block overflow-hidden rounded-2xl border border-line bg-surface transition-all duration-200 hover:-translate-y-1 hover:shadow-[0_12px_30px_-10px_rgba(52,20,89,0.15)]">
+                  <div className="relative aspect-[3/4] overflow-hidden bg-[#efeae2]">
+                    <Image
+                      src={p.src}
+                      alt={p.label}
+                      fill
+                      sizes="(max-width: 640px) 50vw, (max-width: 1024px) 33vw, 20vw"
+                      className="object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+                    />
                   </div>
-                  <div className="p-6">
-                    <p className="font-mono text-[10px] font-bold uppercase tracking-[0.18em] text-brand-600">{item.eyebrow}</p>
-                    <h3 className="mt-3 text-xl font-medium leading-snug tracking-tight text-heading">{item.title}</h3>
+                  <div className="p-3">
+                    <p className="text-sm font-semibold leading-snug text-heading transition-colors group-hover:text-brand-700">
+                      {p.label}
+                    </p>
                   </div>
                 </Link>
               </Reveal>
@@ -452,26 +325,228 @@ export default function HomePage() {
         </div>
       </section>
 
-      {/* CTA */}
-      <section id="contact" className="scroll-mt-24 bg-brand-950 text-white">
-        <div className="mx-auto grid max-w-7xl gap-10 px-5 py-20 sm:px-6 sm:py-24 lg:grid-cols-[1fr_auto] lg:items-end">
-          <div>
-            <SectionLabel dark>Start a project</SectionLabel>
-            <h2 className="mt-5 max-w-3xl text-[clamp(2.2rem,5vw,4.2rem)] font-light leading-[1.02] tracking-[-0.02em]">
-              Need apparel made for your team or <Accent>your campaign?</Accent>
-            </h2>
-            <p className="mt-6 max-w-xl text-base leading-relaxed text-ink-100/75">
-              Tell us what you need, the quantity, and your timeline. We’ll help
-              you get the right product mix and a clear quote.
+      {/* ══════════════════════════════════════
+          WHY CHOOSE US
+      ══════════════════════════════════════ */}
+      <section className="bg-surface">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24">
+          <Reveal className="text-center">
+            <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-brand-600">
+              Why One Stop Garments
             </p>
+            <h2 className="mx-auto mt-4 max-w-2xl text-[clamp(2rem,4vw,3.2rem)] font-light leading-[1.06] tracking-tight text-heading">
+              Everything under{" "}
+              <em className="font-serif font-normal italic text-accent-500">one roof.</em>
+            </h2>
+            <p className="mx-auto mt-4 max-w-xl text-sm leading-relaxed text-ink-600">
+              We design, cut, stitch and pack every order in our
+              Nairobi workshop. Logo application is available on request —
+              embroidery, screen print or digital print, confirmed on the
+              sample before the full run.
+            </p>
+          </Reveal>
+
+          <div className="mt-12 grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {trustPillars.map((pillar, i) => (
+              <Reveal key={pillar.title} delay={i * 60}>
+                <div className="flex h-full flex-col rounded-2xl border border-line bg-card p-6 transition-all duration-200 hover:border-brand-500/30 hover:shadow-[0_8px_30px_-8px_rgba(52,20,89,0.12)]">
+                  {/* Icon */}
+                  <div className="flex size-11 items-center justify-center rounded-xl bg-brand-900/8 text-brand-700">
+                    {pillar.icon}
+                  </div>
+
+                  <h3 className="mt-5 text-base font-semibold text-heading">{pillar.title}</h3>
+                  <p className="mt-2 text-sm leading-relaxed text-ink-600">{pillar.body}</p>
+
+                  <ul className="mt-5 space-y-2 border-t border-line pt-5">
+                    {pillar.bullets.map((b) => (
+                      <li key={b} className="flex items-start gap-2.5 text-xs text-ink-600">
+                        <span className="mt-1 size-1.5 shrink-0 rounded-full bg-accent-500" aria-hidden />
+                        {b}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              </Reveal>
+            ))}
           </div>
-          <div className="flex flex-wrap gap-3 lg:justify-end">
-            <Link href="/quote" className="inline-flex items-center rounded-full bg-accent-500 px-8 py-4 text-sm font-semibold text-brand-950 transition-all duration-200 hover:bg-accent-400">
-              Request a quote
-            </Link>
-            <a href={`https://wa.me/${site.phones[0].replace(/\D/g, "")}`} target="_blank" rel="noopener noreferrer" className="inline-flex items-center rounded-full border border-white/25 px-8 py-4 text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/5">
-              WhatsApp us
-            </a>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════
+          HOW WE WORK
+      ══════════════════════════════════════ */}
+      <section id="process" className="scroll-mt-20 bg-card">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24">
+          <div className="grid gap-14 lg:grid-cols-2 lg:items-center">
+            <Reveal>
+              <div className="relative overflow-hidden rounded-3xl bg-[#efeae2]">
+                <div className="relative aspect-[4/3]">
+                  <Image
+                    src="/products/hotel-uniforms.webp"
+                    alt="Hotel staff in matching One Stop Garments uniforms"
+                    fill
+                    sizes="(max-width: 1024px) 100vw, 50vw"
+                    className="object-cover"
+                  />
+                </div>
+                <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-brand-950/80 to-transparent p-7 pt-14">
+                  <p className="font-serif text-2xl font-normal leading-tight text-white">
+                    Made in Nairobi.{" "}
+                    <em className="italic text-accent-400">Delivered across Kenya.</em>
+                  </p>
+                </div>
+              </div>
+            </Reveal>
+
+            <Reveal delay={80}>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-brand-600">
+                How we work
+              </p>
+              <h2 className="mt-4 text-[clamp(1.8rem,3.5vw,3rem)] font-light leading-[1.06] tracking-tight text-heading">
+                Brief to delivery,{" "}
+                <em className="font-serif font-normal italic text-accent-500">clearly.</em>
+              </h2>
+
+              <ol className="mt-8 divide-y divide-line border-y border-line">
+                {processSteps.map((step) => (
+                  <li key={step.n} className="grid grid-cols-[2.5rem_1fr] gap-4 py-5">
+                    <span className="font-mono text-xs font-bold text-accent-500">{step.n}</span>
+                    <div>
+                      <h3 className="text-sm font-semibold text-heading">{step.title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-ink-600">{step.body}</p>
+                    </div>
+                  </li>
+                ))}
+              </ol>
+
+              <div className="mt-8 flex flex-wrap gap-3">
+                <Link
+                  href="/quote"
+                  className="rounded-full bg-brand-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+                >
+                  Start with a quote
+                </Link>
+                <a
+                  href={`https://wa.me/${site.phones[0].replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full border border-line px-6 py-3 text-sm font-semibold text-heading transition-colors hover:border-brand-500"
+                >
+                  WhatsApp us
+                </a>
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════
+          FAQ
+      ══════════════════════════════════════ */}
+      <section className="bg-surface">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24">
+          <div className="grid gap-14 lg:grid-cols-[1fr_1.4fr] lg:items-start">
+
+            {/* Left — heading + CTA */}
+            <Reveal>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-brand-600">
+                Before you order
+              </p>
+              <h2 className="mt-4 text-[clamp(2rem,3.8vw,3rem)] font-light leading-[1.06] tracking-tight text-heading">
+                Questions we{" "}
+                <em className="font-serif font-normal italic text-accent-500">get asked most.</em>
+              </h2>
+              <p className="mt-4 text-sm leading-relaxed text-ink-600">
+                Can&apos;t find what you need? WhatsApp us directly — we respond
+                within the same business day.
+              </p>
+              <div className="mt-8 flex flex-col gap-3 sm:flex-row lg:flex-col xl:flex-row">
+                <a
+                  href={`https://wa.me/${site.phones[0].replace(/\D/g, "")}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-2 rounded-full bg-[#25d366] px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#1ebe5d]"
+                >
+                  {/* WhatsApp icon */}
+                  <svg viewBox="0 0 448 512" className="size-4 shrink-0" fill="currentColor" aria-hidden>
+                    <path d="M380.9 97.1C339 55.1 283.2 32 223.9 32c-122.4 0-222 99.6-222 222 0 39.1 10.2 77.3 29.6 111L0 480l117.7-30.9c32.4 17.7 68.9 27 106.1 27h.1c122.3 0 224.1-99.6 224.1-222 0-59.3-25.2-115-67.1-157zm-157 341.6c-33.2 0-65.7-8.9-94-25.7l-6.7-4-69.8 18.3L72 359.2l-4.4-7c-18.5-29.4-28.2-63.3-28.2-98.2 0-101.7 82.8-184.5 184.6-184.5 49.3 0 95.6 19.2 130.4 54.1 34.8 34.9 56.2 81.2 56.1 130.5 0 101.8-84.9 184.6-186.6 184.6zm101.2-138.2c-5.5-2.8-32.8-16.2-37.9-18-5.1-1.9-8.8-2.8-12.5 2.8-3.7 5.6-14.3 18-17.6 21.8-3.2 3.7-6.5 4.2-12 1.4-32.6-16.3-54-29.1-75.5-66-5.7-9.8 5.7-9.1 16.3-30.3 1.8-3.7.9-6.9-.5-9.7-1.4-2.8-12.5-30.1-17.1-41.2-4.5-10.8-9.1-9.3-12.5-9.5-3.2-.2-6.9-.2-10.6-.2-3.7 0-9.7 1.4-14.8 6.9-5.1 5.6-19.4 19-19.4 46.3 0 27.3 19.9 53.7 22.6 57.4 2.8 3.7 39.1 59.7 94.8 83.8 35.2 15.2 49 16.5 66.6 13.9 10.7-1.6 32.8-13.4 37.4-26.4 4.6-13 4.6-24.1 3.2-26.4-1.3-2.5-5-3.9-10.5-6.6z" />
+                  </svg>
+                  Chat on WhatsApp
+                </a>
+                <Link
+                  href="/quote"
+                  className="inline-flex items-center justify-center rounded-full border border-line px-6 py-3 text-sm font-semibold text-heading transition-colors hover:border-brand-500"
+                >
+                  Request a quote
+                </Link>
+              </div>
+            </Reveal>
+
+            {/* Right — accordion */}
+            <Reveal delay={80}>
+              <div className="rounded-2xl border border-line bg-card px-6 py-2">
+                <FaqAccordion />
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════
+          CTA BAND
+      ══════════════════════════════════════ */}
+      <section id="contact" className="scroll-mt-20 bg-brand-950 text-white">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24">
+          <div className="grid gap-10 lg:grid-cols-[1fr_auto] lg:items-center">
+            <div>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-accent-400">
+                Start a project
+              </p>
+              <h2 className="mt-4 max-w-2xl text-[clamp(2rem,4.5vw,3.8rem)] font-light leading-[1.02] tracking-tight">
+                Need apparel for your team
+                <br />
+                or{" "}
+                <em className="font-serif font-normal italic text-accent-400">your campaign?</em>
+              </h2>
+              <p className="mt-5 max-w-lg text-base leading-relaxed text-white/65">
+                Tell us what you need, the quantity and your timeline. We will
+                suggest the right product mix and confirm pricing in writing.
+              </p>
+
+              {/* Quick trust strip */}
+              <ul className="mt-8 flex flex-wrap gap-x-6 gap-y-2">
+                {["Made in Nairobi", "Cutting & stitching in-house", "Delivery countrywide", "Reply within 24 hours"].map((p) => (
+                  <li key={p} className="flex items-center gap-2 text-xs text-white/50">
+                    <span className="size-1.5 rounded-full bg-accent-500" aria-hidden />
+                    {p}
+                  </li>
+                ))}
+              </ul>
+            </div>
+
+            <div className="flex flex-wrap gap-3 lg:flex-col lg:items-stretch">
+              <Link
+                href="/quote"
+                className="rounded-full bg-accent-500 px-8 py-4 text-center text-sm font-semibold text-brand-950 transition-all hover:bg-accent-400 hover:shadow-[0_0_0_4px_rgba(245,130,32,0.2)]"
+              >
+                Request a quote
+              </Link>
+              <a
+                href={`https://wa.me/${site.phones[0].replace(/\D/g, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-white/25 px-8 py-4 text-center text-sm font-semibold text-white transition-colors hover:border-white/60 hover:bg-white/8"
+              >
+                WhatsApp us
+              </a>
+              <a
+                href={`tel:${site.phones[0].replace(/\s+/g, "")}`}
+                className="text-center text-sm font-medium text-white/40 hover:text-white/80"
+              >
+                {site.phones[0]}
+              </a>
+            </div>
           </div>
         </div>
       </section>

@@ -107,6 +107,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       lang="en"
       className={`${dmSans.variable} ${fraunces.variable} ${spaceMono.variable}`}
       suppressHydrationWarning
+      data-scroll-behavior="smooth"
     >
       <body className="flex min-h-screen flex-col bg-surface font-sans text-ink-900">
         {/* Runs before the body paints, so a dark-mode visitor never sees a
@@ -133,3 +134,4 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
     </html>
   );
 }
+

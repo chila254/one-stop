@@ -2,6 +2,7 @@
 
 import { useMemo, useState } from "react";
 import ProductCard from "@/components/product-card";
+import Link from "next/link";
 import {
   categoryLabels,
   products,
@@ -10,16 +11,6 @@ import {
 } from "@/data/products";
 import { productSearchText, unitRange } from "@/lib/quote-options";
 
-/*
-  Catalogue browsing: search by name or occasion ("rally", "uniform"),
-  filter to priced lines or quote-only lines, and sort by price or name.
-  "Featured" keeps the old grouped-by-category layout with anchor chips;
-  any other sort shows one flat results grid so the order means something.
-*/
-
-type PriceFilter = "all" | "priced" | "quote";
-type Sort = "featured" | "price-asc" | "price-desc" | "name";
-
 const categoryOrder: ProductCategory[] = [
   "corporate",
   "safety",
@@ -27,206 +18,219 @@ const categoryOrder: ProductCategory[] = [
   "political",
 ];
 
-const priceFilters: { value: PriceFilter; label: string }[] = [
-  { value: "all", label: "All lines" },
-  { value: "priced", label: "Priced" },
-  { value: "quote", label: "Quote only" },
-];
+/* Per-category accent used on the section heading underline */
+const categoryAccent: Record<ProductCategory, string> = {
+  corporate: "border-brand-800",
+  safety:    "border-leaf-600",
+  uniforms:  "border-accent-500",
+  political: "border-brand-950",
+};
 
-function priceOf(product: Product): number | null {
-  return unitRange(product)?.[0] ?? null;
+const categoryHeadingColor: Record<ProductCategory, string> = {
+  corporate: "text-brand-900",
+  safety:    "text-leaf-800",
+  uniforms:  "text-accent-600",
+  political: "text-brand-950",
+};
+
+function priceOf(p: Product): number | null {
+  return unitRange(p)?.[0] ?? null;
 }
 
+type ActiveCategory = "all" | ProductCategory;
+
 export default function ProductCatalogue() {
-  const [query, setQuery] = useState("");
-  const [priceFilter, setPriceFilter] = useState<PriceFilter>("all");
-  const [sort, setSort] = useState<Sort>("featured");
+  const [query, setQuery]           = useState("");
+  const [activeCategory, setActive] = useState<ActiveCategory>("all");
+  const [sort, setSort]             = useState<"default" | "price-asc" | "price-desc" | "name">("default");
 
   const results = useMemo(() => {
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
-    const filtered = products.filter((product) => {
-      if (priceFilter === "priced" && priceOf(product) === null) return false;
-      if (priceFilter === "quote" && priceOf(product) !== null) return false;
+
+    const filtered = products.filter((p) => {
+      if (activeCategory !== "all" && p.category !== activeCategory) return false;
       if (terms.length === 0) return true;
-      const haystack = productSearchText(product);
-      return terms.every((term) => haystack.includes(term));
+      return terms.every((t) => productSearchText(p).includes(t));
     });
 
-    if (sort === "featured") return filtered;
+    if (sort === "default") return filtered;
     const sorted = [...filtered];
     if (sort === "name") {
       sorted.sort((a, b) => a.name.localeCompare(b.name));
     } else {
-      const direction = sort === "price-asc" ? 1 : -1;
+      const dir = sort === "price-asc" ? 1 : -1;
       sorted.sort((a, b) => {
-        const priceA = priceOf(a);
-        const priceB = priceOf(b);
-        /* Quote-only lines have no price to sort by: always last. */
-        if (priceA === null && priceB === null) return a.name.localeCompare(b.name);
-        if (priceA === null) return 1;
-        if (priceB === null) return -1;
-        return (priceA - priceB) * direction;
+        const pa = priceOf(a), pb = priceOf(b);
+        if (pa === null && pb === null) return a.name.localeCompare(b.name);
+        if (pa === null) return 1;
+        if (pb === null) return -1;
+        return (pa - pb) * dir;
       });
     }
     return sorted;
-  }, [query, priceFilter, sort]);
+  }, [query, activeCategory, sort]);
 
-  const filtersActive = query.trim() !== "" || priceFilter !== "all" || sort !== "featured";
-  const grouped = sort === "featured";
+  const searching = query.trim() !== "" || sort !== "default";
+  /* In search/sort mode show a flat grid; default shows grouped sections */
+  const grouped = activeCategory === "all" && !searching;
 
-  function clearFilters() {
-    setQuery("");
-    setPriceFilter("all");
-    setSort("featured");
-  }
-
-  const fieldClass =
-    "w-full rounded-full border border-line bg-card px-4 py-2.5 text-sm text-ink-900 focus:border-brand-500 focus:outline-none";
+  /* Category tab counts (against full list, not filtered) */
+  const countFor = (cat: ProductCategory) => products.filter((p) => p.category === cat).length;
 
   return (
     <div>
-      <div className="grid gap-3 rounded-3xl border border-line bg-surface p-4 sm:p-5 lg:grid-cols-[1.4fr_auto_auto] lg:items-end">
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-400">
-            Search the catalogue
-          </span>
-          <input
-            type="search"
-            value={query}
-            onChange={(event) => setQuery(event.target.value)}
-            placeholder="Try “uniform”, “safety” or “campaign”…"
-            aria-label="Search products by name or use"
-            className={`${fieldClass} mt-2`}
-          />
-        </label>
+      {/* ── Filter bar ── */}
+      <div className="sticky top-[57px] z-30 border-b border-line bg-card/95 backdrop-blur-md">
+        <div className="mx-auto max-w-7xl px-5 sm:px-6">
 
-        <div>
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-400">
-            Pricing
-          </span>
-          <div
-            className="mt-2 flex flex-wrap gap-1.5"
-            role="group"
-            aria-label="Filter by pricing"
-          >
-            {priceFilters.map((option) => (
-              <button
-                key={option.value}
-                type="button"
-                aria-pressed={priceFilter === option.value}
-                onClick={() => setPriceFilter(option.value)}
-                className={`rounded-full border px-4 py-2 text-xs font-semibold transition-colors ${
-                  priceFilter === option.value
-                    ? "border-brand-900 bg-brand-900 text-white"
-                    : "border-line bg-card text-ink-600 hover:border-brand-500 hover:text-heading"
-                }`}
+          {/* Category tabs */}
+          <div className="flex items-center gap-1 overflow-x-auto pb-0 pt-3 scrollbar-none sm:gap-2">
+            {(["all", ...categoryOrder] as const).map((cat) => {
+              const label = cat === "all" ? "All products" : categoryLabels[cat];
+              const count = cat === "all" ? products.length : countFor(cat);
+              const active = activeCategory === cat;
+              return (
+                <button
+                  key={cat}
+                  type="button"
+                  onClick={() => { setActive(cat); setQuery(""); setSort("default"); }}
+                  className={`flex shrink-0 items-center gap-1.5 rounded-full px-4 py-2 text-xs font-semibold transition-colors ${
+                    active
+                      ? "bg-brand-900 text-white"
+                      : "border border-line bg-surface text-ink-600 hover:border-brand-500 hover:text-heading"
+                  }`}
+                >
+                  {label}
+                  <span className={`rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold ${active ? "bg-white/20 text-white" : "bg-line text-ink-400"}`}>
+                    {count}
+                  </span>
+                </button>
+              );
+            })}
+
+            {/* Sort — pushed right */}
+            <div className="ml-auto shrink-0 pb-3">
+              <select
+                value={sort}
+                onChange={(e) => setSort(e.target.value as typeof sort)}
+                className="rounded-full border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink-600 focus:border-brand-500 focus:outline-none"
               >
-                {option.label}
-              </button>
-            ))}
+                <option value="default">Default order</option>
+                <option value="price-asc">Price: low → high</option>
+                <option value="price-desc">Price: high → low</option>
+                <option value="name">Name: A – Z</option>
+              </select>
+            </div>
+          </div>
+
+          {/* Search input */}
+          <div className="pb-3 pt-2">
+            <input
+              type="search"
+              value={query}
+              onChange={(e) => { setQuery(e.target.value); setActive("all"); }}
+              placeholder='Search — try "scrubs", "jacket", "campaign"…'
+              aria-label="Search products"
+              className="w-full rounded-xl border border-line bg-surface px-4 py-2.5 text-sm text-ink-900 placeholder:text-ink-400 focus:border-brand-500 focus:outline-none"
+            />
           </div>
         </div>
-
-        <label className="block">
-          <span className="text-xs font-semibold uppercase tracking-[0.14em] text-ink-400">
-            Sort by
-          </span>
-          <select
-            value={sort}
-            onChange={(event) => setSort(event.target.value as Sort)}
-            aria-label="Sort products"
-            className={`${fieldClass} mt-2 lg:w-48`}
-          >
-            <option value="featured">Featured (by category)</option>
-            <option value="price-asc">Price: low to high</option>
-            <option value="price-desc">Price: high to low</option>
-            <option value="name">Name: A to Z</option>
-          </select>
-        </label>
       </div>
 
-      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
-        <p aria-live="polite" className="text-xs text-ink-400">
-          Showing {results.length} of {products.length}{" "}
-          {products.length === 1 ? "line" : "lines"}
+      {/* ── Result count ── */}
+      <div className="mx-auto max-w-7xl px-5 pb-0 pt-5 sm:px-6">
+        <p className="text-xs text-ink-400">
+          {results.length === products.length
+            ? `${products.length} products`
+            : `${results.length} of ${products.length} products`}
+          {query.trim() !== "" && (
+            <button
+              type="button"
+              onClick={() => { setQuery(""); setSort("default"); }}
+              className="ml-3 font-semibold text-brand-700 underline underline-offset-2 hover:text-heading"
+            >
+              Clear
+            </button>
+          )}
         </p>
-        {filtersActive && (
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="text-xs font-semibold text-brand-700 underline decoration-accent-500 underline-offset-4 hover:text-heading"
-          >
-            Clear search and filters
-          </button>
-        )}
       </div>
 
-      {results.length === 0 ? (
-        <div className="mt-10 rounded-3xl border border-line bg-card px-6 py-12 text-center">
-          <h2 className="text-xl font-light tracking-tight text-heading">
-            Nothing matches that — yet.
-          </h2>
-          <p className="mx-auto mt-2 max-w-md text-sm leading-relaxed text-ink-600">
-            We print far more than the catalogue lists. Tell us the item and
-            the occasion on the quote form below and we will price it.
-          </p>
-          <button
-            type="button"
-            onClick={clearFilters}
-            className="mt-5 rounded-full bg-brand-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
-          >
-            Show all {products.length} lines
-          </button>
+      {/* ── Empty state ── */}
+      {results.length === 0 && (
+        <div className="mx-auto max-w-7xl px-5 py-16 text-center sm:px-6">
+          <p className="text-xl font-light text-heading">Nothing matches that.</p>
+          <p className="mt-2 text-sm text-ink-600">We make far more than this catalogue lists — send us your brief.</p>
+          <Link href="/quote" className="mt-6 inline-block rounded-full bg-brand-900 px-6 py-3 text-sm font-semibold text-white hover:bg-brand-800">
+            Request a quote
+          </Link>
         </div>
-      ) : grouped ? (
-        <>
-          <nav aria-label="Categories" className="mt-8 flex flex-wrap gap-2">
-            {categoryOrder.map((category) => (
-              <a
-                key={category}
-                href={`#${category}`}
-                className="rounded-full border border-line bg-card px-4 py-2 text-xs font-semibold text-ink-600 transition-colors hover:border-brand-500 hover:text-heading"
-              >
-                {categoryLabels[category]}
-              </a>
-            ))}
-          </nav>
+      )}
 
-          {categoryOrder.map((category) => {
-            const items = results.filter((product) => product.category === category);
+      {/* ── GROUPED VIEW — category sections ── */}
+      {grouped && results.length > 0 && (
+        <div className="mx-auto max-w-7xl space-y-14 px-5 py-8 sm:px-6">
+          {categoryOrder.map((cat) => {
+            const items = results.filter((p) => p.category === cat);
             if (items.length === 0) return null;
             return (
-              <div key={category} id={category} className="scroll-mt-24 pt-12">
-                <div className="flex items-baseline justify-between border-b border-line pb-3">
-                  <h2 className="text-2xl font-light tracking-tight text-heading">
-                    {categoryLabels[category]}
+              <section key={cat} id={`cat-${cat}`} className="scroll-mt-32">
+                {/* Section heading */}
+                <div className={`mb-6 flex items-baseline justify-between border-b-2 pb-3 ${categoryAccent[cat]}`}>
+                  <h2 className={`text-2xl font-semibold tracking-tight ${categoryHeadingColor[cat]}`}>
+                    {categoryLabels[cat]}
+                    <span className="ml-2 font-mono text-xs font-normal text-ink-400">
+                      {items.length} {items.length === 1 ? "product" : "products"}
+                    </span>
                   </h2>
-                  <p className="text-xs text-ink-400">
-                    {items.length} {items.length === 1 ? "line" : "lines"}
-                  </p>
+                  <button
+                    type="button"
+                    onClick={() => setActive(cat)}
+                    className="text-xs font-semibold text-brand-700 underline underline-offset-2 hover:text-heading"
+                  >
+                    View only {categoryLabels[cat].toLowerCase()} →
+                  </button>
                 </div>
-                <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-                  {items.map((product) => (
-                    <ProductCard key={product.id} product={product} />
+
+                {/* Product grid */}
+                <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+                  {items.map((p) => (
+                    <ProductCard key={p.id} product={p} />
                   ))}
                 </div>
-              </div>
+
+                {/* Per-category CTA */}
+                <div className="mt-6 flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line bg-surface px-5 py-4">
+                  <p className="text-sm text-ink-600">
+                    Need a <strong className="text-heading">{categoryLabels[cat].toLowerCase()}</strong> item not listed?
+                  </p>
+                  <Link
+                    href="/quote"
+                    className="rounded-full bg-brand-900 px-5 py-2 text-xs font-semibold text-white hover:bg-brand-800"
+                  >
+                    Request a quote
+                  </Link>
+                </div>
+              </section>
             );
           })}
-        </>
-      ) : (
-        <div className="pt-10">
-          <div className="flex items-baseline justify-between border-b border-line pb-3">
-            <h2 className="text-2xl font-light tracking-tight text-heading">
-              Results
-            </h2>
-            <p className="text-xs text-ink-400">
-              Quote-only lines sort last — they have no list price.
-            </p>
-          </div>
-          <div className="mt-6 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {results.map((product) => (
-              <ProductCard key={product.id} product={product} />
+        </div>
+      )}
+
+      {/* ── FLAT VIEW — search / sort / single-category ── */}
+      {!grouped && results.length > 0 && (
+        <div className="mx-auto max-w-7xl px-5 py-8 sm:px-6">
+          {/* Category heading when browsing one category */}
+          {activeCategory !== "all" && (
+            <div className={`mb-6 border-b-2 pb-3 ${categoryAccent[activeCategory]}`}>
+              <h2 className={`text-2xl font-semibold tracking-tight ${categoryHeadingColor[activeCategory]}`}>
+                {categoryLabels[activeCategory]}
+              </h2>
+            </div>
+          )}
+
+          <div className="grid grid-cols-2 gap-4 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
+            {results.map((p) => (
+              <ProductCard key={p.id} product={p} />
             ))}
           </div>
         </div>
