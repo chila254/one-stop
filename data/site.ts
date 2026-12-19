@@ -24,23 +24,26 @@ export const site = {
   hours: "Monday to Saturday, 8:00am – 6:00pm",
   /**
    * Workshop location for the map in the contact section.
-   * `lat`/`lng` pin the Meloniah building on Keekorok/Kilome Road.
+   * `lat`/`lng` pin the New Meloniah Building on Keekorok/Kilome Road
+   * (verified against the building's Google Maps listing).
    * The three URLs are built from those coordinates so the pin is always
    * the same place — search links would re-interpret the address text.
    */
   location: {
-    lat: -1.2808,
-    lng: 36.8234,
+    placeName: "New Meloniah Building",
+    lat: -1.2808014,
+    lng: 36.8234361,
     mapsUrl:
-      "https://www.google.com/maps/search/?api=1&query=-1.2808,36.8234",
+      "https://www.google.com/maps/search/?api=1&query=-1.2808014,36.8234361",
     directionsUrl:
-      "https://www.google.com/maps/dir/?api=1&destination=-1.2808,36.8234",
+      "https://www.google.com/maps/dir/?api=1&destination=-1.2808014,36.8234361",
     embedUrl:
-      "https://www.google.com/maps?q=-1.2808,36.8234&z=17&hl=en&output=embed",
+      "https://www.google.com/maps?q=-1.2808014,36.8234361&z=17&hl=en&output=embed",
   },
+  /** Campaign profile brochure (PDF) served from /public/downloads. */
+  campaignProfile: "/downloads/onestop-campaign-profile.pdf",
   /** Logo image served from /public. */
   logo: "/one-stop-logo.png",
-  minimumRun: 1000,
 } as const;
 
 /**

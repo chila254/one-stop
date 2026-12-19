@@ -60,7 +60,7 @@ export default function OpengraphImage() {
           }}
         >
           <span>Shirts · Suits · Jackets · Overalls · Uniforms · Caps · Lesos · Fleece · Totes</span>
-          <span>From 1,000 pieces</span>
+          <span>Made to order · Nairobi</span>
         </div>
       </div>
     ),

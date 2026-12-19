@@ -3,13 +3,13 @@ import Link from "next/link";
 import AddToQuoteButton from "@/components/add-to-quote-button";
 import MediaVideo from "@/components/media-video";
 import QuoteForm from "@/components/quote-form";
-import { formatPrice, getProductById, type Product } from "@/data/products";
+import { getProductById, type Product } from "@/data/products";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
   title: "Political Campaign Apparel in Kenya | One Stop Garments",
   description:
-    "Campaign caps, polyester T-shirts, lesos, bandanas, head wraps and light tote bags — with unit prices where available and delivery countrywide.",
+    "Campaign caps, polyester T-shirts, lesos, bandanas, head wraps and light tote bags — made in Nairobi and delivered countrywide.",
   alternates: { canonical: "/campaign" },
 };
 
@@ -33,12 +33,12 @@ const reasons = [
   {
     title: "Volume without excuses",
     description:
-      "Minimum runs start at 1,000 pieces and go up from there — the same print quality on the thousandth piece as the first.",
+      "Small run or county-wide order — the same print quality on the last piece as the first.",
   },
   {
-    title: "Prices you can plan around",
+    title: "One quote for the whole kit",
     description:
-      "Every line on this page gets a written rate. Budget for the whole county with one quote instead of five quotes from five vendors.",
+      "Tell us the kit and the quantity. We reply with one written quote for the whole county instead of five quotes from five vendors.",
   },
   {
     title: "One timetable",
@@ -105,8 +105,7 @@ export default function CampaignPage() {
           </h1>
           <p className="mt-6 max-w-lg text-base leading-relaxed text-ink-100/80">
             Caps, polyester T-shirts, lesos, bandanas, head wraps and light tote
-            bags — made and printed in Nairobi, priced by the piece, delivered
-            to every county.
+            bags — made and printed in Nairobi, delivered to every county.
           </p>
           <div className="mt-8 flex flex-wrap gap-3">
             <Link
@@ -148,35 +147,34 @@ export default function CampaignPage() {
         </div>
       </section>
 
-      {/* ---------- Price table ---------- */}
-      <section id="prices" className="scroll-mt-24 bg-card">
+      {/* ---------- Campaign kit ---------- */}
+      <section id="kit" className="scroll-mt-24 bg-card">
         <div className="mx-auto max-w-7xl px-5 py-16 sm:py-20">
           <div className="flex flex-wrap items-end justify-between gap-6">
             <div>
               <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">
-                Campaign rate card
+                Campaign kit
               </p>
               <h2 className="mt-3 text-[clamp(1.9rem,4vw,3rem)] font-light tracking-tight text-heading">
-                What a kit <em className="font-serif italic text-accent-500">costs.</em>
+                What goes into a <em className="font-serif italic text-accent-500">kit.</em>
               </h2>
             </div>
             <p className="max-w-sm text-sm leading-relaxed text-ink-600">
-              Minimum {site.minimumRun.toLocaleString()} pieces. Final cost
-              depends on fabric, print coverage and quantity — lines without a
-              price are quoted in writing.
+              Add the lines you need to your quote basket, or send us the kit
+              list and quantity — we reply with a written quote for the whole
+              order.
             </p>
           </div>
 
           <div className="mt-8 overflow-x-auto rounded-2xl border border-line">
             <table className="w-full min-w-[36rem] border-collapse text-left text-sm">
               <caption className="sr-only">
-                Campaign apparel prices and minimum order quantities
+                Campaign apparel lines, with add-to-quote and detail links
               </caption>
               <thead className="bg-surface text-xs uppercase tracking-[0.14em] text-ink-400">
                 <tr>
                   <th scope="col" className="px-5 py-3 font-semibold">Item</th>
-                  <th scope="col" className="px-5 py-3 font-semibold">Price</th>
-                  <th scope="col" className="px-5 py-3 font-semibold">Minimum</th>
+                  <th scope="col" className="px-5 py-3 font-semibold">Notes</th>
                   <th scope="col" className="px-5 py-3" />
                 </tr>
               </thead>
@@ -186,12 +184,7 @@ export default function CampaignPage() {
                     <th scope="row" className="px-5 py-4 font-semibold text-heading">
                       {product.name}
                     </th>
-                    <td className="px-5 py-4 text-ink-600">{formatPrice(product)}</td>
-                    <td className="px-5 py-4 text-ink-600">
-                      {product.minimumQuantity !== undefined
-                        ? `${product.minimumQuantity.toLocaleString()} pcs`
-                        : "Ask us"}
-                    </td>
+                    <td className="px-5 py-4 text-ink-600">{product.summary}</td>
                     <td className="px-5 py-4 text-right">
                       <span className="inline-flex items-center gap-3">
                         <AddToQuoteButton product={product} />
@@ -209,9 +202,30 @@ export default function CampaignPage() {
             </table>
           </div>
 
-          <p className="mt-4 text-xs text-ink-400">
-            Prices exclude VAT and delivery.
-          </p>
+          {/* Campaign profile PDF */}
+          <div className="mt-8 flex flex-col gap-5 rounded-3xl border border-line bg-surface p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div>
+              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">
+                Campaign profile
+              </p>
+              <h3 className="mt-2 text-[clamp(1.4rem,2.6vw,2rem)] font-light tracking-tight text-heading">
+                The full brochure, in <em className="font-serif italic text-accent-500">one PDF.</em>
+              </h3>
+              <p className="mt-2 max-w-xl text-sm leading-relaxed text-ink-600">
+                Caps, T-shirts, reflectors, bandanas, lesos, jerseys and our
+                contact details — download the profile to share with your
+                committee.
+              </p>
+            </div>
+            <a
+              href={site.campaignProfile}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="shrink-0 rounded-full bg-brand-900 px-6 py-3.5 text-center text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+            >
+              Download PDF →
+            </a>
+          </div>
         </div>
       </section>
 

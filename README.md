@@ -18,23 +18,24 @@ npm run lint
 | Path | What it does |
 | --- | --- |
 | `/` | Home: sectors, featured products, recent work, process |
-| `/products` | Catalogue with search, priced/quote-only filter, and price sorting |
-| `/products/[slug]` | One product, with photo, price range and quote form |
+| `/products` | Catalogue with search and name sorting |
+| `/products/[slug]` | One product, with photo, details and quote form |
 | `/work` | Portfolio gallery, filterable by sector; each job can be added to the quote basket as a kit |
-| `/quote` | Quote form plus instant estimate |
-| `/campaign` | Campaign rate card, production timeline and quote |
+| `/quote` | Quote form (WhatsApp) |
+| `/campaign` | Campaign kit list, profile PDF download, production timeline and quote |
+| `/careers` | Open roles and how to apply |
 
 The catalogue has 19 lines across Corporate, Safety, Uniforms and Political. Design and branding are available on request; signage, vehicle wraps and street poles are not offered.
 
 ## Quote basket
 
-- **Quote basket** — “+ Quote” on any product card or campaign row adds a line; the header basket button opens a drawer with per-line quantities and an indicative total. The basket persists in `localStorage` (`components/quote-basket.tsx`, state helpers in `lib/quote-options.ts`).
+- **Quote basket** — “+ Quote” on any product card or campaign row adds a line; the header basket button opens a drawer with per-line quantities. The basket persists in `localStorage` (`components/quote-basket.tsx`, state helpers in `lib/quote-options.ts`).
 - **Structured quote fields** — each line asks for quantity, size breakdown (apparel), garment colours, and print placement/coverage; the quote as a whole asks for delivery county (all 47, or workshop collection) and a needed-by date. Everything lands in the WhatsApp message (`components/quote-line-fields.tsx`, `components/quote-form.tsx`).
 
 ## Where to edit
 
-- `data/site.ts` — phone numbers, email, address, minimum order.
-- `data/products.ts` — products, prices, minimums, photos.
+- `data/site.ts` — phone numbers, email, address, location and map links, campaign profile PDF.
+- `data/products.ts` — products, descriptions, photos.
 - `data/services.ts` — services and sectors.
 - `data/work.ts` — portfolio items.
 - `app/globals.css` — colour tokens for light and dark, type and motion.

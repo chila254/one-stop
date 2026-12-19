@@ -8,7 +8,6 @@ import ProductCard from "@/components/product-card";
 import QuoteForm from "@/components/quote-form";
 import {
   categoryLabels,
-  formatPrice,
   getProductById,
   productImage,
   productImageAlt,
@@ -36,7 +35,7 @@ export async function generateMetadata({
   }
 
   return {
-    title: `${product.name} in Kenya — ${formatPrice(product)} | One Stop Garments`,
+    title: `${product.name} in Kenya | One Stop Garments`,
     description: `${product.summary} ${product.detail}`.slice(0, 200),
     alternates: { canonical: `/products/${product.id}` },
     openGraph: {
@@ -108,14 +107,6 @@ async function ProductDetail({ params }: ProductPageProps) {
 
   const specs = [
     { label: "Category", value: categoryLabels[product.category] },
-    { label: "Price", value: formatPrice(product) },
-    {
-      label: "Minimum order",
-      value:
-        product.minimumQuantity !== undefined
-          ? `${product.minimumQuantity.toLocaleString()} pieces`
-          : "No fixed minimum — ask us",
-    },
     { label: "Decoration", value: "Logo application available on request" },
     { label: "Delivery", value: "Nationwide or collect in Nairobi" },
   ];
@@ -128,17 +119,6 @@ async function ProductDetail({ params }: ProductPageProps) {
     category: categoryLabels[product.category],
     brand: { "@type": "Brand", name: site.name },
     image: `${baseUrl}${productImage(product)}`,
-    ...(product.priceFrom !== undefined
-      ? {
-          offers: {
-            "@type": "AggregateOffer",
-            priceCurrency: "KES",
-            lowPrice: product.priceFrom,
-            ...(product.priceTo !== undefined ? { highPrice: product.priceTo } : {}),
-            availability: "https://schema.org/InStock",
-          },
-        }
-      : {}),
   };
 
   const breadcrumbSchema = {
@@ -205,14 +185,6 @@ async function ProductDetail({ params }: ProductPageProps) {
             <h1 className="mt-3 max-w-2xl font-serif text-[clamp(2.2rem,5vw,3.8rem)] font-normal leading-[1.0] tracking-tight text-white">
               {product.name}
             </h1>
-            <p className={`mt-2 font-mono text-sm font-semibold ${accent.badgeText}`}>
-              {formatPrice(product)}
-              {product.minimumQuantity !== undefined && (
-                <span className="ml-3 font-normal text-white/60">
-                  · min {product.minimumQuantity.toLocaleString()} pcs
-                </span>
-              )}
-            </p>
           </div>
         </div>
       </section>
@@ -253,7 +225,7 @@ async function ProductDetail({ params }: ProductPageProps) {
                   href="/campaign"
                   className="rounded-full border border-line bg-card px-6 py-3 text-sm font-semibold text-heading transition-colors hover:border-brand-500"
                 >
-                  Campaign pricing
+                  Campaign page
                 </Link>
               </div>
 

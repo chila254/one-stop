@@ -77,7 +77,7 @@ const localBusinessSchema = {
   priceRange: "KES",
   address: {
     "@type": "PostalAddress",
-    streetAddress: "2nd Floor, New Meloniah Building, Junction of Kilome Rd & Keekorok Road",
+    streetAddress: site.addressLines.join(", "),
     addressLocality: "Nairobi",
     addressCountry: "KE",
   },

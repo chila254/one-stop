@@ -1,6 +1,5 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import EstimateForm from "@/components/estimate-form";
 import QuoteForm from "@/components/quote-form";
 import { site } from "@/data/site";
 
@@ -93,7 +92,7 @@ export default function QuotePage() {
             </ul>
             <p className="mt-3 text-ink-400">{site.hours}</p>
             <Link
-              href="/#contact"
+              href="/#location"
               className="mt-4 inline-block font-semibold text-brand-700 underline decoration-accent-500 underline-offset-4 hover:text-heading"
             >
               Find the workshop on the map →
@@ -101,9 +100,8 @@ export default function QuotePage() {
           </div>
         </div>
 
-        <div className="space-y-8">
+        <div>
           <QuoteForm />
-          <EstimateForm />
         </div>
       </div>
     </section>

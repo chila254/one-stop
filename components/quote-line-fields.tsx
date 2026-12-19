@@ -5,7 +5,6 @@ import {
   COLOUR_SUGGESTIONS,
   GARMENT_SIZES,
   isSizedProduct,
-  minimumQuantity,
   placementOptions,
   quantityStep,
   quantityUnit,
@@ -38,8 +37,6 @@ export default function QuoteLineFields({
   idPrefix,
   onChange,
 }: QuoteLineFieldsProps) {
-  const minimum = minimumQuantity(product);
-  const belowMinimum = line.quantity < minimum;
   const sized = isSizedProduct(product);
   const total = sizeTotal(line);
   const remaining = line.quantity - total;
@@ -72,32 +69,20 @@ export default function QuoteLineFields({
         <input
           id={`${idPrefix}-quantity`}
           type="number"
-          min={minimum}
+          min={1}
           step={quantityStep()}
           required
-          aria-invalid={belowMinimum}
           value={line.quantity || ""}
-          placeholder={String(minimum)}
+          placeholder="100"
           onChange={(event) => {
             const next = Number(event.target.value);
             onChange({ quantity: Number.isFinite(next) ? next : 0 });
           }}
-          className={`mt-1.5 w-full rounded-xl border bg-surface px-4 py-3 text-sm text-ink-900 focus:outline-none ${
-            belowMinimum
-              ? "border-red-400 focus:border-red-500"
-              : "border-line focus:border-brand-500"
-          }`}
+          className="mt-1.5 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink-900 focus:border-brand-500 focus:outline-none"
         />
         <span className="mt-1.5 block text-xs text-ink-400">
-          {product.minimumQuantity !== undefined
-            ? `From ${minimum.toLocaleString()} ${quantityUnit()} upwards`
-            : "No fixed minimum — ask us"}
+          Tell us how many pieces you need — adjust the number to match your brief.
         </span>
-        {belowMinimum && (
-          <span className="mt-1 block text-xs font-medium text-red-600">
-            Enter at least {minimum.toLocaleString()} {quantityUnit()}
-          </span>
-        )}
       </label>
 
       {sized && (

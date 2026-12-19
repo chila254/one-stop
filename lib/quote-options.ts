@@ -1,9 +1,4 @@
-import { site } from "@/data/site";
-import {
-  categoryLabels,
-  getProductById,
-  type Product,
-} from "@/data/products";
+import { categoryLabels, type Product } from "@/data/products";
 
 /*
   Shared vocabulary for the quote basket and the structured quote fields.
@@ -162,10 +157,9 @@ export function placementOptions(product: Product): {
     case "polyester-caps":
       return { label: "Print positions", options: ["Front panel"] };
     case "lessos":
-      return { label: "Print positions", options: ["Full print pattern"] };
     case "bandanas":
     case "head-wraps":
-      return { label: "Print positions", options: ["Full print"] };
+      return { label: "Logo placement", options: ["Centre logo"] };
     case "tote-bags":
       return { label: "Print positions", options: ["One side", "Both sides"] };
     case "corporate-suits":
@@ -188,59 +182,13 @@ export function quantityUnit(): string {
 }
 
 /** Starting quantity when a line is first added to the basket. */
-export function defaultQuantity(product: Product): number {
-  return product.minimumQuantity ?? site.minimumRun;
+export function defaultQuantity(): number {
+  return 100;
 }
 
 /** Step for the quantity input. */
 export function quantityStep(): number {
   return 100;
-}
-
-/** Minimum acceptable quantity for a line (1 where no minimum is published). */
-export function minimumQuantity(product: Product): number {
-  return product.minimumQuantity ?? 1;
-}
-
-/*
-  Indicative per-unit range for basket totals. Returns null for quote-only
-  lines, which cannot be totalled until we price them by hand.
-*/
-export function unitRange(product: Product): [number, number] | null {
-  if (product.priceFrom === undefined) return null;
-  return [product.priceFrom, product.priceTo ?? product.priceFrom];
-}
-
-export const KSH = (value: number) => `Ksh ${Math.round(value).toLocaleString()}`;
-
-/*
-  Indicative basket totals from unitRange(), shared by the basket drawer
-  and the estimator so the two never disagree. Quote-only lines cannot be
-  totalled and are counted separately.
-*/
-export function basketTotals(lines: BasketLine[]): {
-  low: number;
-  high: number;
-  pricedCount: number;
-  quoteOnlyCount: number;
-} {
-  let low = 0;
-  let high = 0;
-  let pricedCount = 0;
-  let quoteOnlyCount = 0;
-  for (const line of lines) {
-    const product = getProductById(line.productId);
-    if (product === undefined) continue;
-    const range = unitRange(product);
-    if (range === null) {
-      quoteOnlyCount += 1;
-      continue;
-    }
-    pricedCount += 1;
-    low += range[0] * line.quantity;
-    high += range[1] * line.quantity;
-  }
-  return { low, high, pricedCount, quoteOnlyCount };
 }
 
 /*

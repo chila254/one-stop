@@ -6,10 +6,6 @@ type FaqItem = { q: string; a: string };
 
 const faqs: FaqItem[] = [
   {
-    q: "What is the minimum order quantity?",
-    a: "Our standard minimum run is 1,000 pieces per product line. For some items like tote bags, bandanas and head wraps we can discuss smaller runs — send us your brief and we'll advise.",
-  },
-  {
     q: "How do I get a price?",
     a: "Use the quote form on any product page or WhatsApp us directly. Tell us the product, quantity, your colours and any logo or print requirements. We'll come back with a written price and production timeline, usually within 24 hours.",
   },

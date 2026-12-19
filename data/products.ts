@@ -14,14 +14,6 @@ export type Product = {
   /** Short line shown under the product name. */
   summary: string;
   category: ProductCategory;
-  /** Lowest unit price in Ksh. Optional: some items are quote-only. */
-  priceFrom?: number;
-  /** Highest unit price in Ksh. Optional. */
-  priceTo?: number;
-  /** Text shown when there is no fixed price. */
-  priceNote?: string;
-  /** Minimum order quantity, if the item has one. */
-  minimumQuantity?: number;
   /** Longer description shown on the product's own page. */
   detail: string;
 };
@@ -56,7 +48,6 @@ export const products: Product[] = [
     detail:
       "Long- and short-sleeve shirts and blouses cut in a tailored fit. Choose the fabric, collar style and colour, then add embroidery or a print on the chest, sleeve or back. Sizes run from XS to 4XL.",
     category: "corporate",
-    minimumQuantity: 1000,
   },
   {
     id: "corporate-suits",
@@ -65,7 +56,6 @@ export const products: Product[] = [
     detail:
       "Tailored suits in a range of wool-blend and poly-viscose fabrics, made to a consistent house cut for the whole team. Jackets, trousers, waistcoats and skirts can be ordered together or separately.",
     category: "corporate",
-    minimumQuantity: 1000,
   },
   {
     id: "corporate-dresses-skirts",
@@ -74,7 +64,6 @@ export const products: Product[] = [
     detail:
       "Sheath dresses, shirt dresses and pencil skirts made to your colour and length. Every piece is cut from the same fabric lot so a team spread across branches still looks the same.",
     category: "corporate",
-    minimumQuantity: 1000,
   },
   {
     id: "jackets",
@@ -83,7 +72,6 @@ export const products: Product[] = [
     detail:
       "Zip-up corporate jackets in softshell or fleece, with your logo printed or embroidered on the chest or back. Useful for field teams, transit staff and everyday office wear.",
     category: "corporate",
-    minimumQuantity: 1000,
   },
   {
     id: "maasai-fleece",
@@ -92,7 +80,6 @@ export const products: Product[] = [
     detail:
       "Soft, warm fleece in the bold Maasai shuka check. Popular for conferences, team gifts and events, with an optional embroidered or printed emblem and a carry strap.",
     category: "corporate",
-    minimumQuantity: 1000,
   },
 
   /* ---------- Safety ---------- */
@@ -103,9 +90,6 @@ export const products: Product[] = [
     detail:
       "High-visibility jackets and vests with reflector strips and printed or embroidered logo for field teams, security and night work.",
     category: "safety",
-    priceFrom: 150,
-    priceTo: 250,
-    minimumQuantity: 1000,
   },
   {
     id: "overalls",
@@ -114,7 +98,6 @@ export const products: Product[] = [
     detail:
       "Hard-wearing cotton overalls with a bib pocket, chest pocket and reinforced seams. Made in your company colour with a printed name or logo on the bib or back.",
     category: "safety",
-    minimumQuantity: 1000,
   },
   {
     id: "dust-coats",
@@ -123,7 +106,6 @@ export const products: Product[] = [
     detail:
       "Long button-front dust coats in khaki, navy or white. Easy to wear over work clothes and made for daily washing, with an emblem printed or embroidered on the chest.",
     category: "safety",
-    minimumQuantity: 1000,
   },
   {
     id: "rain-coats",
@@ -132,7 +114,6 @@ export const products: Product[] = [
     detail:
       "Waterproof, hooded rain coats with sealed seams and a full-length front. A practical choice for delivery, security and field crews through the rainy season.",
     category: "safety",
-    minimumQuantity: 1000,
   },
 
   /* ---------- Uniforms ---------- */
@@ -143,7 +124,6 @@ export const products: Product[] = [
     detail:
       "Soft, easy-wash scrub tops and trousers in your team colours. Available in a range of sizes with an optional embroidered emblem on the chest.",
     category: "uniforms",
-    minimumQuantity: 1000,
   },
   {
     id: "school-uniforms",
@@ -152,7 +132,6 @@ export const products: Product[] = [
     detail:
       "Complete school uniform sets made to a school's colours and crest — shirts, sweaters, skirts, shorts, trousers and PE kits. Sizes run from early years to senior school.",
     category: "uniforms",
-    minimumQuantity: 1000,
   },
   {
     id: "hotel-uniforms",
@@ -161,7 +140,6 @@ export const products: Product[] = [
     detail:
       "Coordinated uniforms for every hotel department: tailored front-desk suits and dresses, housekeeping tunics, kitchen jackets, waiter waistcoats and aprons. Fabrics are chosen for daily service and laundry.",
     category: "uniforms",
-    minimumQuantity: 1000,
   },
   {
     id: "cabin-crew-uniforms",
@@ -170,7 +148,6 @@ export const products: Product[] = [
     detail:
       "Tailored cabin crew uniforms with matching jackets, skirts or trousers, blouses and scarves. Built to keep a neat, identical look across the whole crew.",
     category: "uniforms",
-    minimumQuantity: 1000,
   },
 
   /* ---------- Political ---------- */
@@ -181,9 +158,6 @@ export const products: Product[] = [
     detail:
       "Lightweight polyester caps with a printed front panel and an adjustable back strap. The standard for campaign teams, field days and giveaways.",
     category: "political",
-    priceFrom: 180,
-    priceTo: 230,
-    minimumQuantity: 1000,
   },
   {
     id: "polyester-tshirts",
@@ -192,37 +166,30 @@ export const products: Product[] = [
     detail:
       "Lightweight polyester T-shirts printed in your candidate's colours, front, back or both. Quick to dry and easy to pack in bulk for county-wide distribution.",
     category: "political",
-    priceFrom: 200,
-    priceTo: 350,
-    minimumQuantity: 1000,
   },
   {
     id: "lessos",
     name: "Lesos",
-    summary: "Printed lesos for community events and campaign teams.",
+    summary: "Plain lesos in custom colours.",
     detail:
-      "Printed lesos in your colours and pattern — a familiar campaign and community item across Kenya, and one of the cheapest ways to be seen.",
+      "Plain solid-colour lesos with a simple border and your logo printed in the centre — a familiar campaign and community item across Kenya, and one of the cheapest ways to be seen. No all-over pattern; the cloth stays plain.",
     category: "political",
-    priceFrom: 450,
-    minimumQuantity: 1000,
   },
   {
     id: "bandanas",
     name: "Bandanas",
-    summary: "Printed bandanas in custom colours.",
+    summary: "Plain bandanas in custom colours.",
     detail:
-      "Printed bandanas in your colours, worn at rallies, fun runs and field events. A cheap, high-volume line for campaign crowds.",
+      "Plain solid-colour bandanas with a small printed logo, worn at rallies, fun runs and field events. A cheap, high-volume line for campaign crowds. No all-over pattern.",
     category: "political",
-    minimumQuantity: 1000,
   },
   {
     id: "head-wraps",
     name: "Head wraps",
-    summary: "Printed head wraps and scarves in campaign colours.",
+    summary: "Plain head wraps and scarves in campaign colours.",
     detail:
-      "Printed head wraps and headscarves in light fabric, made in your campaign colours and pattern. Packed flat for easy hand-out on the ground.",
+      "Plain solid-colour head wraps and headscarves in light fabric, with your logo printed in the centre. Packed flat for easy hand-out on the ground. No all-over pattern.",
     category: "political",
-    minimumQuantity: 1000,
   },
   {
     id: "tote-bags",
@@ -231,28 +198,8 @@ export const products: Product[] = [
     detail:
       "Light non-woven tote bags with handles, printed on one or both sides. Cheap to produce in volume and easy for supporters to carry all day.",
     category: "political",
-    minimumQuantity: 1000,
   },
 ];
-
-/**
- * Turns a numeric price into the label shown in the UI.
- * Returns a sensible fallback when the product is quote-only.
- */
-export function formatPrice(product: Product): string {
-  const { priceFrom, priceTo, priceNote } = product;
-
-  if (priceFrom === undefined) {
-    return "Request a quote";
-  }
-
-  const range =
-    priceTo !== undefined
-      ? `Ksh ${priceFrom.toLocaleString()} – ${priceTo.toLocaleString()}`
-      : `From Ksh ${priceFrom.toLocaleString()}`;
-
-  return priceNote ? `${range} ${priceNote}` : range;
-}
 
 /** All products in one category. */
 export function filterByCategory(category: ProductCategory): Product[] {

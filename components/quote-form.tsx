@@ -3,13 +3,12 @@
 import { useRef, useState, useSyncExternalStore } from "react";
 import QuoteLineFields, { describeLine } from "@/components/quote-line-fields";
 import { useQuoteBasket } from "@/components/quote-basket";
-import { formatPrice, getProductById, products, type Product } from "@/data/products";
+import { getProductById, products, type Product } from "@/data/products";
 import { site } from "@/data/site";
 import {
   COLLECT_COUNTY,
   COUNTIES,
   defaultQuantity,
-  minimumQuantity,
   quantityUnit,
   sizesIncomplete,
   type BasketLine,
@@ -48,7 +47,7 @@ function formatSize(bytes: number): string {
 function newLine(product: Product): BasketLine {
   return {
     productId: product.id,
-    quantity: defaultQuantity(product),
+    quantity: defaultQuantity(),
     sizes: {},
     placements: [],
     colours: [],
@@ -134,7 +133,7 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
   const anyInvalid = effectiveLines.some((line) => {
     const product = getProductById(line.productId);
     if (product === undefined) return true;
-    return line.quantity < minimumQuantity(product) || sizesIncomplete(line);
+    return line.quantity < 1 || sizesIncomplete(line);
   });
 
   function updateEffectiveLine(productIdToUpdate: string, patch: Partial<BasketLine>) {
@@ -163,7 +162,7 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
       const product = getProductById(line.productId);
       if (product === undefined) return [];
       const rows = [
-        `${index + 1}. ${product.name} (${formatPrice(product)}) — ${line.quantity.toLocaleString()} ${quantityUnit()}`,
+        `${index + 1}. ${product.name} — ${line.quantity.toLocaleString()} ${quantityUnit()}`,
         ...describeLine(line, product).map((row) => `   ${row}`),
       ];
       return rows;
@@ -203,10 +202,8 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
     for (const line of effectiveLines) {
       const product = getProductById(line.productId);
       if (product === undefined) continue;
-      if (line.quantity < minimumQuantity(product)) {
-        setError(
-          `The minimum order for ${product.name} is ${minimumQuantity(product).toLocaleString()} ${quantityUnit()}.`,
-        );
+      if (line.quantity < 1) {
+        setError(`Enter a quantity for ${product.name}.`);
         return false;
       }
       if (sizesIncomplete(line)) {
@@ -328,7 +325,7 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
       <h2 className="mt-2 text-2xl font-light tracking-tight text-heading">
         {basketMode
           ? "Your whole kit, one brief."
-          : "Tell us what to price."}
+          : "Tell us what you need."}
       </h2>
 
       <div className="mt-6 grid gap-4">
@@ -376,7 +373,7 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
             >
               {products.map((product) => (
                 <option key={product.id} value={product.id}>
-                  {product.name} — {formatPrice(product)}
+                  {product.name}
                 </option>
               ))}
             </select>
@@ -396,9 +393,6 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
                   <div className="mb-3 flex flex-wrap items-baseline justify-between gap-2">
                     <h3 className="text-base font-bold text-heading">
                       {product.name}
-                      <span className="ml-2 text-xs font-medium text-ink-400">
-                        {formatPrice(product)}
-                      </span>
                     </h3>
                     <button
                       type="button"

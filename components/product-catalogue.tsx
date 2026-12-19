@@ -6,10 +6,9 @@ import Link from "next/link";
 import {
   categoryLabels,
   products,
-  type Product,
   type ProductCategory,
 } from "@/data/products";
-import { productSearchText, unitRange } from "@/lib/quote-options";
+import { productSearchText } from "@/lib/quote-options";
 
 const categoryOrder: ProductCategory[] = [
   "corporate",
@@ -33,16 +32,12 @@ const categoryHeadingColor: Record<ProductCategory, string> = {
   political: "text-brand-950",
 };
 
-function priceOf(p: Product): number | null {
-  return unitRange(p)?.[0] ?? null;
-}
-
 type ActiveCategory = "all" | ProductCategory;
 
 export default function ProductCatalogue() {
   const [query, setQuery]           = useState("");
   const [activeCategory, setActive] = useState<ActiveCategory>("all");
-  const [sort, setSort]             = useState<"default" | "price-asc" | "price-desc" | "name">("default");
+  const [sort, setSort]             = useState<"default" | "name">("default");
 
   const results = useMemo(() => {
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
@@ -55,18 +50,7 @@ export default function ProductCatalogue() {
 
     if (sort === "default") return filtered;
     const sorted = [...filtered];
-    if (sort === "name") {
-      sorted.sort((a, b) => a.name.localeCompare(b.name));
-    } else {
-      const dir = sort === "price-asc" ? 1 : -1;
-      sorted.sort((a, b) => {
-        const pa = priceOf(a), pb = priceOf(b);
-        if (pa === null && pb === null) return a.name.localeCompare(b.name);
-        if (pa === null) return 1;
-        if (pb === null) return -1;
-        return (pa - pb) * dir;
-      });
-    }
+    sorted.sort((a, b) => a.name.localeCompare(b.name));
     return sorted;
   }, [query, activeCategory, sort]);
 
@@ -116,8 +100,6 @@ export default function ProductCatalogue() {
                 className="rounded-full border border-line bg-surface px-3 py-2 text-xs font-semibold text-ink-600 focus:border-brand-500 focus:outline-none"
               >
                 <option value="default">Default order</option>
-                <option value="price-asc">Price: low → high</option>
-                <option value="price-desc">Price: high → low</option>
                 <option value="name">Name: A – Z</option>
               </select>
             </div>

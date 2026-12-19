@@ -147,8 +147,8 @@ export default function WorkGallery() {
                 </button>
                 <p className="text-xs leading-relaxed text-ink-400">
                   Adds {item.products.length}{" "}
-                  {item.products.length === 1 ? "line" : "lines"} at minimum
-                  quantities — adjust sizes and quantities in the basket.
+                  {item.products.length === 1 ? "line" : "lines"} to your quote
+                  basket — adjust sizes and quantities there.
                 </p>
               </div>
             </div>

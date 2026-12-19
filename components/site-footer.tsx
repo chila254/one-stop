@@ -13,6 +13,7 @@ const exploreLinks = [
   { href: "/#collections", label: "Collections" },
   { href: "/campaign", label: "Campaigns" },
   { href: "/work", label: "Work" },
+  { href: "/careers", label: "Careers" },
   { href: "/#process", label: "How it works" },
   { href: "/#contact", label: "Contact" },
 ];
@@ -72,6 +73,14 @@ export default function SiteFooter() {
               ))}
             </address>
             <p className="mt-4 text-sm text-ink-100/45">{site.hours}</p>
+            <a
+              href={site.location.mapsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="mt-3 inline-block text-sm font-medium text-white/70 underline decoration-accent-500 underline-offset-4 transition-colors hover:text-white"
+            >
+              Open in Google Maps →
+            </a>
           </div>
 
           <div>

@@ -10,14 +10,11 @@ import {
   useState,
   useSyncExternalStore,
 } from "react";
-import { formatPrice, getProductById, type Product } from "@/data/products";
+import { getProductById, type Product } from "@/data/products";
 import {
-  KSH,
-  basketTotals,
   defaultQuantity,
   quantityStep,
   quantityUnit,
-  unitRange,
   type BasketLine,
   type QuoteDetails,
 } from "@/lib/quote-options";
@@ -62,7 +59,7 @@ export function useQuoteBasket(): BasketContextValue {
 function newLine(product: Product): BasketLine {
   return {
     productId: product.id,
-    quantity: defaultQuantity(product),
+    quantity: defaultQuantity(),
     sizes: {},
     placements: [],
     colours: [],
@@ -225,7 +222,7 @@ export function QuoteBasketProvider({
       if (existing === undefined) return [...current, newLine(product)];
       return current.map((line) =>
         line.productId === product.id
-          ? { ...line, quantity: line.quantity + defaultQuantity(product) }
+          ? { ...line, quantity: line.quantity + defaultQuantity() }
           : line,
       );
     });
@@ -243,7 +240,7 @@ export function QuoteBasketProvider({
         } else {
           next[index] = {
             ...next[index],
-            quantity: next[index].quantity + defaultQuantity(product),
+            quantity: next[index].quantity + defaultQuantity(),
           };
         }
       }
@@ -355,11 +352,6 @@ function BasketDrawer() {
     };
   }, [isOpen, closeBasket]);
 
-  const { low, high, pricedCount } = useMemo(
-    () => basketTotals(lines),
-    [lines],
-  );
-
   if (!isOpen) return null;
 
   return (
@@ -426,16 +418,12 @@ function BasketDrawer() {
               {lines.map((line) => {
                 const product = getProductById(line.productId);
                 if (product === undefined) return null;
-                const range = unitRange(product);
                 return (
                   <li key={line.productId} className="py-4">
                     <div className="flex items-start justify-between gap-3">
                       <div>
                         <p className="text-sm font-bold text-heading">
                           {product.name}
-                        </p>
-                        <p className="mt-0.5 text-xs text-ink-400">
-                          {formatPrice(product)}
                         </p>
                       </div>
                       <button
@@ -454,7 +442,7 @@ function BasketDrawer() {
                         </span>
                         <input
                           type="number"
-                          min={product.minimumQuantity ?? 1}
+                          min={1}
                           step={quantityStep()}
                           value={line.quantity}
                           aria-label={`Quantity of ${product.name}`}
@@ -467,13 +455,6 @@ function BasketDrawer() {
                           className="mt-1 w-32 rounded-xl border border-line bg-surface px-3 py-2 text-sm text-ink-900 focus:border-brand-500 focus:outline-none"
                         />
                       </label>
-                      {range !== null && line.quantity > 0 && (
-                        <p className="pb-2 text-xs font-medium text-ink-600">
-                          {range[0] === range[1]
-                            ? `${KSH(range[0] * line.quantity)} indicative`
-                            : `${KSH(range[0] * line.quantity)} – ${KSH(range[1] * line.quantity)}`}
-                        </p>
-                      )}
                     </div>
                   </li>
                 );
@@ -484,20 +465,6 @@ function BasketDrawer() {
 
         {lines.length > 0 && (
           <div className="border-t border-line px-6 py-5">
-            {pricedCount > 0 && (
-              <div className="mb-4 rounded-2xl bg-brand-950 p-4 text-white">
-                <p className="text-[11px] uppercase tracking-[0.16em] text-ink-100/60">
-                  Indicative total, priced lines
-                </p>
-                <p className="mt-1 text-xl font-light tracking-tight">
-                  {low === high ? KSH(low) : `${KSH(low)} – ${KSH(high)}`}
-                </p>
-                <p className="mt-1 text-xs leading-relaxed text-ink-100/70">
-                  From catalogue prices before VAT and delivery. Quote-only
-                  lines are confirmed in writing.
-                </p>
-              </div>
-            )}
             <Link
               href="/quote"
               onClick={closeBasket}

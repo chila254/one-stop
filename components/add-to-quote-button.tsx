@@ -5,8 +5,8 @@ import { useQuoteBasket } from "@/components/quote-basket";
 import type { Product } from "@/data/products";
 
 /*
-  "Add to quote" for a product card. Clicking adds the line at its
-  minimum quantity and opens the basket drawer so the buyer sees it land;
+  "Add to quote" for a product card. Clicking adds the line at a
+  starting quantity and opens the basket drawer so the buyer sees it land;
   quantities are adjusted there or on the quote page.
 */
 export default function AddToQuoteButton({ product }: { product: Product }) {

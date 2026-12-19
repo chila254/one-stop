@@ -6,7 +6,7 @@ import { products } from "@/data/products";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
-  title: "Catalogue & Prices | One Stop Garments",
+  title: "Catalogue | One Stop Garments",
   description:
     "Corporate shirts, suits, dresses, jackets and Maasai fleece, safety reflector jackets, overalls, dust coats, rain coats, scrubs, school, hotel and cabin crew uniforms, polyester caps, T-shirts, lesos, bandanas, head wraps and tote bags.",
   alternates: { canonical: "/products" },
@@ -27,13 +27,10 @@ export default function ProductsPage() {
             <em className="font-serif font-normal italic text-accent-400">made to order.</em>
           </h1>
           <p className="mt-5 max-w-xl text-base leading-relaxed text-ink-100/75">
-            Indicative prices from our current rate card. Final cost depends on
-            fabric, print method and quantity — send us the brief and we confirm
-            it in writing.
+            Search by product or browse the collections. Send us the brief —
+            quantity, colours and print — and we reply with a written quote.
           </p>
-          <p className="mt-4 text-sm text-ink-100/50">
-            Minimum run {site.minimumRun.toLocaleString()} pieces · {site.hours}
-          </p>
+          <p className="mt-4 text-sm text-ink-100/50">{site.hours}</p>
         </div>
       </section>
 

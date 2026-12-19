@@ -133,7 +133,7 @@ const tickerItems = [
 ];
 
 const processSteps = [
-  { n: "01", title: "Brief & quote",      body: "Share quantities, product mix, artwork and your deadline. We reply with pricing and a production timeline, usually within 24 hours." },
+  { n: "01", title: "Brief & quote",      body: "Share quantities, product mix, artwork and your deadline. We reply with a written quote and a production timeline, usually within 24 hours." },
   { n: "02", title: "Sample & approval",  body: "We confirm fabric, colour, sizing and logo placement on a physical sample before the full run is cut." },
   { n: "03", title: "Make, finish, pack", body: "Cutting, stitching and packing all happen under one roof in our Nairobi workshop. Logo application — embroidery or print — is added on request." },
   { n: "04", title: "Deliver",            body: "Collect from Kilome Road, Nairobi, or have the finished order delivered to your team anywhere in Kenya." },
@@ -326,6 +326,45 @@ export default function HomePage() {
       </section>
 
       {/* ══════════════════════════════════════
+          STOCK CLEARANCE
+      ══════════════════════════════════════ */}
+      <section id="clearance" className="scroll-mt-20 bg-surface">
+        <div className="mx-auto max-w-7xl px-5 py-12 sm:px-6 sm:py-16">
+          <div className="flex flex-col gap-6 rounded-3xl border border-accent-500/40 bg-card p-6 sm:flex-row sm:items-center sm:justify-between sm:p-8">
+            <div>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-accent-600">
+                Stock clearance
+              </p>
+              <h2 className="mt-3 text-[clamp(1.6rem,3vw,2.2rem)] font-light leading-tight tracking-tight text-heading">
+                End-of-season <em className="font-serif font-normal italic text-accent-500">clearance.</em>
+              </h2>
+              <p className="mt-3 max-w-xl text-sm leading-relaxed text-ink-600">
+                Limited stock of selected lines is released at clearance. This
+                will only be available per season — ask us what is in stock
+                before it goes.
+              </p>
+            </div>
+            <div className="flex shrink-0 flex-wrap gap-3">
+              <Link
+                href="/quote"
+                className="rounded-full bg-accent-500 px-6 py-3 text-sm font-semibold text-brand-950 transition-colors hover:bg-accent-400"
+              >
+                Ask about clearance
+              </Link>
+              <a
+                href={`https://wa.me/${site.phones[0].replace(/\D/g, "")}`}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="rounded-full border border-line px-6 py-3 text-sm font-semibold text-heading transition-colors hover:border-brand-500"
+              >
+                WhatsApp us
+              </a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════
           WHY CHOOSE US
       ══════════════════════════════════════ */}
       <section className="bg-surface">
@@ -494,6 +533,64 @@ export default function HomePage() {
       </section>
 
       {/* ══════════════════════════════════════
+          LOCATION
+      ══════════════════════════════════════ */}
+      <section id="location" className="scroll-mt-20 bg-card">
+        <div className="mx-auto max-w-7xl px-5 py-20 sm:px-6 sm:py-24">
+          <div className="grid gap-10 lg:grid-cols-[0.9fr_1.1fr] lg:items-center">
+            <Reveal>
+              <p className="font-mono text-[10px] font-bold uppercase tracking-[0.22em] text-brand-600">
+                Find us
+              </p>
+              <h2 className="mt-4 text-[clamp(2rem,4vw,3rem)] font-light leading-[1.06] tracking-tight text-heading">
+                Visit the workshop on{" "}
+                <em className="font-serif font-normal italic text-accent-500">Kilome Road.</em>
+              </h2>
+              <address className="mt-5 not-italic text-base leading-relaxed text-ink-600">
+                {site.addressLines.map((line) => (
+                  <span key={line} className="block">
+                    {line}
+                  </span>
+                ))}
+              </address>
+              <p className="mt-3 text-sm text-ink-600">{site.hours}</p>
+              <div className="mt-6 flex flex-wrap gap-3">
+                <a
+                  href={site.location.mapsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full bg-brand-900 px-6 py-3 text-sm font-semibold text-white transition-colors hover:bg-brand-800"
+                >
+                  Open in Google Maps
+                </a>
+                <a
+                  href={site.location.directionsUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="rounded-full border border-line px-6 py-3 text-sm font-semibold text-heading transition-colors hover:border-brand-500"
+                >
+                  Get directions →
+                </a>
+              </div>
+            </Reveal>
+
+            <Reveal delay={80}>
+              <div className="overflow-hidden rounded-3xl border border-line bg-surface">
+                <iframe
+                  title={`Map showing ${site.location.placeName} on Google Maps`}
+                  src={site.location.embedUrl}
+                  loading="lazy"
+                  referrerPolicy="no-referrer-when-downgrade"
+                  allowFullScreen
+                  className="h-[320px] w-full sm:h-[380px]"
+                />
+              </div>
+            </Reveal>
+          </div>
+        </div>
+      </section>
+
+      {/* ══════════════════════════════════════
           CTA BAND
       ══════════════════════════════════════ */}
       <section id="contact" className="scroll-mt-20 bg-brand-950 text-white">
@@ -511,7 +608,7 @@ export default function HomePage() {
               </h2>
               <p className="mt-5 max-w-lg text-base leading-relaxed text-white/65">
                 Tell us what you need, the quantity and your timeline. We will
-                suggest the right product mix and confirm pricing in writing.
+                suggest the right product mix and confirm the quote in writing.
               </p>
 
               {/* Quick trust strip */}
