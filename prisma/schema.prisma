@@ -1,0 +1,39 @@
+// Prisma schema for the careers section.
+// Run `npx prisma migrate dev` after changing models, then `npx prisma generate`.
+
+generator client {
+  provider = "prisma-client"
+  output   = "../lib/generated/prisma"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+/// One row (id = 1) holds the editable text and artwork for /careers.
+model CareersContent {
+  id           Int      @id @default(1)
+  intro        String   @default("We are a growing apparel workshop on Kilome Road, Nairobi. If you can cut, stitch, print, organise or sell, we would like to hear from you.")
+  emptyTitle   String   @default("No open roles right now.")
+  emptyMessage String   @default("We are not hiring at the moment, but we are always glad to meet good people. Send us a short message on WhatsApp and we will keep your details on file for the next intake.")
+  artworkUrl   String?
+  artworkAlt   String?
+  updatedAt    DateTime @updatedAt
+}
+
+/// A job opening shown on /careers while `published` is true.
+model CareerOpening {
+  id             String   @id @default(cuid())
+  title          String
+  employmentType String   @default("Full-time")
+  location       String   @default("Nairobi workshop")
+  description    String
+  artworkUrl     String?
+  artworkAlt      String?
+  sortOrder      Int      @default(0)
+  published      Boolean  @default(true)
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+
+  @@index([published, sortOrder])
+}

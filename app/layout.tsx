@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { DM_Sans, Fraunces, Space_Mono } from "next/font/google";
 import "./globals.css";
 import Analytics from "@/components/analytics";
+import AppChrome from "@/components/app-chrome";
 import { QuoteBasketProvider } from "@/components/quote-basket";
 import SiteHeader from "@/components/site-header";
 import SiteFooter from "@/components/site-footer";
@@ -124,11 +125,14 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
           }}
         />
         <QuoteBasketProvider>
-          <SiteHeader />
-          <main className="flex-1">{children}</main>
-          <SiteFooter />
+          <AppChrome
+            header={<SiteHeader />}
+            footer={<SiteFooter />}
+            whatsapp={<WhatsAppFloat />}
+          >
+            {children}
+          </AppChrome>
         </QuoteBasketProvider>
-        <WhatsAppFloat />
         <Analytics />
       </body>
     </html>
