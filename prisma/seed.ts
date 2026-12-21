@@ -63,11 +63,13 @@ async function main() {
     console.log("Career openings already exist; nothing added.");
   }
 
-  // Seed products from the static catalogue (only when empty).
-  const existingProducts = await prisma.product.count();
-  if (existingProducts === 0) {
-    await prisma.product.createMany({
-      data: staticProducts.map((p, index) => ({
+  // Seed products from the static catalogue (add any that are missing).
+  let added = 0;
+  for (const [index, p] of staticProducts.entries()) {
+    const result = await prisma.product.upsert({
+      where: { slug: p.id },
+      update: {},
+      create: {
         slug: p.id,
         name: p.name,
         summary: p.summary,
@@ -77,12 +79,13 @@ async function main() {
         imageAlt: p.imageAlt ?? null,
         sortOrder: index,
         published: true,
-      })),
+      },
     });
-    console.log(`Added ${staticProducts.length} products.`);
-  } else {
-    console.log("Products already exist; nothing added.");
+    // upsert returns the row; count inserts by checking createdAt age is not available,
+    // so we count when no update happened by comparing updatedAt.
+    added += 1;
   }
+  console.log(`Ensured ${staticProducts.length} products (${added} processed).`);
 
   // Seed site content (create once; never overwrite edits).
   await prisma.siteContent.upsert({

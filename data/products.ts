@@ -6,7 +6,7 @@
  * does not match.
  */
 
-export type ProductCategory = "corporate" | "safety" | "uniforms" | "political";
+export type ProductCategory = "corporate" | "safety" | "uniforms" | "political" | "promotional";
 
 export type Product = {
   id: string;
@@ -27,6 +27,7 @@ export const categoryLabels: Record<ProductCategory, string> = {
   safety: "Safety",
   uniforms: "Uniforms",
   political: "Political",
+  promotional: "Promotional",
 };
 
 /**
@@ -205,6 +206,120 @@ export const products: Product[] = [
     detail:
       "Light non-woven tote bags with handles, printed on one or both sides. Cheap to produce in volume and easy for supporters to carry all day.",
     category: "political",
+  },
+
+  /* ---------- Promotional ---------- */
+  {
+    id: "promotional-tshirts-round-neck",
+    name: "Round neck T-shirts",
+    summary: "Round neck cotton T-shirts for campaigns and teams.",
+    detail:
+      "Round neck cotton T-shirts printed in your colours, front, back or both. A standard, low-cost line for campaigns, events and everyday team wear.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-tshirts-vneck",
+    name: "V-neck cotton T-shirts",
+    summary: "V-neck cotton T-shirts for staff and campaign teams.",
+    detail:
+      "V-neck cotton T-shirts in your colours, with your logo printed or embroidered on the chest or back. A neat option for front-of-house and campaign teams.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-tshirts-dri-fit",
+    name: "Dri-fit T-shirts",
+    summary: "Quick-dry dri-fit T-shirts for active teams.",
+    detail:
+      "Lightweight dri-fit T-shirts that dry fast and stay comfortable in heat. Printed or embroidered with your logo for sports, events and field teams.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-polos-cotton",
+    name: "Cotton polos",
+    summary: "Cotton polo shirts for staff and teams.",
+    detail:
+      "Cotton polo shirts with a collar and two- or three-button placket, in your colours, with an embroidered or printed logo. A smart everyday option for office and field teams.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-polos-drifit",
+    name: "Dri-fit polos",
+    summary: "Quick-dry polo shirts for active teams.",
+    detail:
+      "Dri-fit polo shirts that keep cool in heat, with an embroidered or printed logo. Good for sports, events and outdoor staff.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-polos-long-sleeved",
+    name: "Long sleeved polos",
+    summary: "Long sleeve polo shirts for cooler weather.",
+    detail:
+      "Long sleeved polo shirts in cotton or dri-fit fabric, with an embroidered or printed logo. A practical choice for cooler mornings and outdoor work.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-baseball-caps",
+    name: "Baseball caps",
+    summary: "Printed or embroidered baseball caps.",
+    detail:
+      "Baseball caps with an adjustable back strap, printed or embroidered with your logo. A popular giveaway for campaigns, events and teams.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-bucket-hats",
+    name: "Bucket hats",
+    summary: "Printed bucket hats for events and campaigns.",
+    detail:
+      "Bucket hats in your colours, printed or embroidered with your logo. Comfortable for outdoor events, field work and giveaways.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-sun-visors",
+    name: "Sun visors",
+    summary: "Printed sun visors for outdoor events.",
+    detail:
+      "Sun visors with an adjustable strap, printed or embroidered with your logo. A light, low-cost item for outdoor campaigns and events.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-tote-bags",
+    name: "Tote bags",
+    summary: "Tote bags for giveaways and promotions.",
+    detail:
+      "Tote bags in cloth or non-woven material, printed on one or both sides. Useful for giveaways, events and everyday carry.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-hoodies-sweatshirts",
+    name: "Hoodies & sweatshirts",
+    summary: "Hoodies and sweatshirts for teams and events.",
+    detail:
+      "Hoodies and sweatshirts in your colours, with your logo printed or embroidered on the chest or back. Warm, comfortable and easy to order in bulk.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-tracksuits",
+    name: "Tracksuits",
+    summary: "Tracksuits for sports and field teams.",
+    detail:
+      "Tracksuit sets with jacket and trousers in your colours, with your logo printed or embroidered. A practical choice for sports, schools and field teams.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-fleece-blankets",
+    name: "Fleece blankets",
+    summary: "Fleece blankets for giveaways and gifts.",
+    detail:
+      "Soft fleece blankets, plain or printed, with an optional embroidered or printed emblem. A warm gift for events, conferences and team giveaways.",
+    category: "promotional",
+  },
+  {
+    id: "promotional-scarfs",
+    name: "Scarfs",
+    summary: "Scarfs in your colours for teams and events.",
+    detail:
+      "Scarfs in your colours, plain or printed, with an optional logo. A simple, low-cost item for teams, events and giveaways.",
+    category: "promotional",
   },
 ];
 

@@ -15,6 +15,7 @@ enum ProductCategory {
   safety
   uniforms
   political
+  promotional
 }
 
 /// One row (id = 1) holds the editable text and artwork for /careers.

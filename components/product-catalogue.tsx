@@ -16,6 +16,7 @@ const categoryOrder: ProductCategory[] = [
   "safety",
   "uniforms",
   "political",
+  "promotional",
 ];
 
 /* Per-category accent used on the section heading underline */
@@ -24,6 +25,7 @@ const categoryAccent: Record<ProductCategory, string> = {
   safety:    "border-leaf-600",
   uniforms:  "border-accent-500",
   political: "border-brand-950",
+  promotional: "border-brand-700",
 };
 
 const categoryHeadingColor: Record<ProductCategory, string> = {
@@ -31,6 +33,7 @@ const categoryHeadingColor: Record<ProductCategory, string> = {
   safety:    "text-leaf-800",
   uniforms:  "text-accent-600",
   political: "text-brand-950",
+  promotional: "text-brand-800",
 };
 
 type ActiveCategory = "all" | ProductCategory;

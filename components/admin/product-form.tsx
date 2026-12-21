@@ -64,6 +64,7 @@ export default function ProductForm({ mode, id, initial }: ProductFormProps) {
           <option value="safety">Safety</option>
           <option value="uniforms">Uniforms</option>
           <option value="political">Political</option>
+          <option value="promotional">Promotional</option>
         </select>
       </label>
 

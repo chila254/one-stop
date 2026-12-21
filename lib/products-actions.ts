@@ -7,7 +7,7 @@ import { requireAdmin } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
 import { PRODUCTS_CACHE_TAG } from "@/lib/products";
 
-const categories = ["corporate", "safety", "uniforms", "political"] as const;
+const categories = ["corporate", "safety", "uniforms", "political", "promotional"] as const;
 
 function parsePublished(value: FormDataEntryValue | null): boolean {
   return value === "on" || value === "true" || value === "1";
