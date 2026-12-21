@@ -79,10 +79,10 @@ Photos live in `public/products/`, `public/work/` and `public/downloads/`.
 
 ## Artwork uploads
 
-The quote form sends the file to Vercel Blob, then puts the link in the WhatsApp message.
+Admin product and career images upload to Vercel Blob.
 
-- `app/api/artwork-upload/route.ts` — checks the file type and the 25 MB limit before it allows an upload.
-- `lib/artwork-upload.ts` — browser side.
+- `app/api/admin/upload/route.ts` — checks the file type and the 8 MB limit before it allows an upload.
+- `lib/careers-upload.ts` — browser side.
 
 ## Deploy on Vercel
 
