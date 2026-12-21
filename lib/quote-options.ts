@@ -56,6 +56,14 @@ const SIZED_PRODUCT_IDS = new Set([
   "hotel-uniforms",
   "cabin-crew-uniforms",
   "polyester-tshirts",
+  "promotional-tshirts-round-neck",
+  "promotional-tshirts-vneck",
+  "promotional-tshirts-dri-fit",
+  "promotional-polos-cotton",
+  "promotional-polos-drifit",
+  "promotional-polos-long-sleeved",
+  "promotional-hoodies-sweatshirts",
+  "promotional-tracksuits",
 ]);
 
 export function isSizedProduct(product: Product): boolean {

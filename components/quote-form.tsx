@@ -3,7 +3,7 @@
 import { useState, useSyncExternalStore } from "react";
 import QuoteLineFields, { describeLine } from "@/components/quote-line-fields";
 import { useQuoteBasket } from "@/components/quote-basket";
-import { getProductById, products, type Product } from "@/data/products";
+import { categoryLabels, getProductById, products, type Product } from "@/data/products";
 import { site } from "@/data/site";
 import {
   COLLECT_COUNTY,
@@ -284,11 +284,21 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
               }}
               className={fieldClass}
             >
-              {products.map((product) => (
-                <option key={product.id} value={product.id}>
-                  {product.name}
-                </option>
-              ))}
+              {(
+                ["corporate", "safety", "uniforms", "political", "promotional"] as const
+              ).map((cat) => {
+                const items = products.filter((product) => product.category === cat);
+                if (items.length === 0) return null;
+                return (
+                  <optgroup key={cat} label={categoryLabels[cat]}>
+                    {items.map((product) => (
+                      <option key={product.id} value={product.id}>
+                        {product.name}
+                      </option>
+                    ))}
+                  </optgroup>
+                );
+              })}
             </select>
           </label>
         )}
