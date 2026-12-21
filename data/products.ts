@@ -16,6 +16,9 @@ export type Product = {
   category: ProductCategory;
   /** Longer description shown on the product's own page. */
   detail: string;
+  /** Optional image URL (database products). Falls back to /products/{id}.webp. */
+  imageUrl?: string;
+  imageAlt?: string;
 };
 
 /** Human-readable label for each category. */
@@ -27,16 +30,20 @@ export const categoryLabels: Record<ProductCategory, string> = {
 };
 
 /**
- * Where a product's photograph lives. Every product has a matching file in
- * /public/products named after its id.
+ * Where a product's photograph lives. Database products may use an uploaded
+ * URL; otherwise the file in /public/products named after the id is used.
  */
 export function productImage(product: Product): string {
-  return `/products/${product.id}.webp`;
+  return product.imageUrl && product.imageUrl !== ""
+    ? product.imageUrl
+    : `/products/${product.id}.webp`;
 }
 
 /** Describes the photo for screen readers and image search. */
 export function productImageAlt(product: Product): string {
-  return `${product.name} — made by One Stop Garments, Nairobi`;
+  return product.imageAlt && product.imageAlt !== ""
+    ? product.imageAlt
+    : `${product.name} — made by One Stop Garments, Nairobi`;
 }
 
 export const products: Product[] = [

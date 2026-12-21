@@ -5,7 +5,6 @@ import {
   COLOUR_SUGGESTIONS,
   GARMENT_SIZES,
   isSizedProduct,
-  placementOptions,
   quantityStep,
   quantityUnit,
   sizeTotal,
@@ -40,8 +39,6 @@ export default function QuoteLineFields({
   const sized = isSizedProduct(product);
   const total = sizeTotal(line);
   const remaining = line.quantity - total;
-  const placement = placementOptions(product);
-  const multiPlacement = placement.options.length > 1;
 
   function toggleInList(list: string[], value: string): string[] {
     return list.includes(value)
@@ -168,51 +165,12 @@ export default function QuoteLineFields({
         </label>
       </div>
 
-      <div className={sized ? "sm:col-span-2" : "block"}>
-        <span className="text-sm font-medium text-ink-600">
-          {placement.label}
-        </span>
-        {multiPlacement ? (
-          <div
-            className="mt-2 flex flex-wrap gap-1.5"
-            role="group"
-            aria-label={`${product.name} ${placement.label.toLowerCase()}`}
-          >
-            {placement.options.map((option) => {
-              const active = line.placements.includes(option);
-              return (
-                <button
-                  key={option}
-                  type="button"
-                  aria-pressed={active}
-                  onClick={() =>
-                    onChange({
-                      placements: toggleInList(line.placements, option),
-                    })
-                  }
-                  className={`rounded-full border px-3 py-1 text-xs font-medium transition-colors ${
-                    active
-                      ? "border-brand-900 bg-brand-900 text-white"
-                      : "border-line bg-card text-ink-600 hover:border-brand-500 hover:text-heading"
-                  }`}
-                >
-                  {option}
-                </button>
-              );
-            })}
-          </div>
-        ) : (
-          <p className="mt-1.5 text-sm text-ink-600">
-            {placement.options[0]} — fixed for this product.
-          </p>
-        )}
-      </div>
     </div>
   );
 }
 
 /** One-line summary of a line's structured answers, for the WhatsApp text. */
-export function describeLine(line: BasketLine, product: Product): string[] {
+export function describeLine(line: BasketLine): string[] {
   const rows: string[] = [];
 
   const sizeEntries = GARMENT_SIZES.map((size) => ({
@@ -230,14 +188,6 @@ export function describeLine(line: BasketLine, product: Product): string[] {
     ...(line.colourNote.trim() !== "" ? [line.colourNote.trim()] : []),
   ];
   if (colours.length > 0) rows.push(`Colours: ${colours.join(", ")}`);
-
-  if (line.placements.length > 0) {
-    rows.push(`${placementOptions(product).label}: ${line.placements.join(", ")}`);
-  } else if (placementOptions(product).options.length === 1) {
-    rows.push(
-      `${placementOptions(product).label}: ${placementOptions(product).options[0]}`,
-    );
-  }
 
   return rows;
 }

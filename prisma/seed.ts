@@ -1,6 +1,8 @@
 import "dotenv/config";
 import { PrismaPg } from "@prisma/adapter-pg";
 import { PrismaClient } from "../lib/generated/prisma/client";
+import { products as staticProducts } from "../data/products";
+import { site } from "../data/site";
 
 const connectionString = process.env.DATABASE_URL;
 if (!connectionString) {
@@ -47,23 +49,59 @@ const roles = [
 ];
 
 async function main() {
-  // Page text row (id = 1). Create it once; never overwrite edits.
   await prisma.careersContent.upsert({
     where: { id: 1 },
     update: {},
     create: { id: 1 },
   });
 
-  // Seed the first set of roles only when the table is empty.
-  const existing = await prisma.careerOpening.count();
-  if (existing === 0) {
+  const existingRoles = await prisma.careerOpening.count();
+  if (existingRoles === 0) {
     await prisma.careerOpening.createMany({ data: roles });
     console.log(`Added ${roles.length} career openings.`);
   } else {
     console.log("Career openings already exist; nothing added.");
   }
 
-  console.log("Careers seed complete.");
+  // Seed products from the static catalogue (only when empty).
+  const existingProducts = await prisma.product.count();
+  if (existingProducts === 0) {
+    await prisma.product.createMany({
+      data: staticProducts.map((p, index) => ({
+        slug: p.id,
+        name: p.name,
+        summary: p.summary,
+        detail: p.detail,
+        category: p.category,
+        imageUrl: p.imageUrl ?? null,
+        imageAlt: p.imageAlt ?? null,
+        sortOrder: index,
+        published: true,
+      })),
+    });
+    console.log(`Added ${staticProducts.length} products.`);
+  } else {
+    console.log("Products already exist; nothing added.");
+  }
+
+  // Seed site content (create once; never overwrite edits).
+  await prisma.siteContent.upsert({
+    where: { id: 1 },
+    update: {},
+    create: {
+      id: 1,
+      siteName: site.name,
+      tagline: site.tagline,
+      phone: site.phones[0],
+      addressLines: site.addressLines.join("\n"),
+      hours: site.hours,
+      heroHeadline: "Apparel made for work, teams and the moment.",
+      heroSubheadline:
+        "We make corporate wear, safety gear, uniforms and campaign apparel — including tote bags, lesos and Maasai fleece — for organisations across Kenya.",
+    },
+  });
+
+  console.log("Seed complete.");
 }
 
 main()

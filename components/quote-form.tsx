@@ -1,6 +1,6 @@
 "use client";
 
-import { useRef, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import QuoteLineFields, { describeLine } from "@/components/quote-line-fields";
 import { useQuoteBasket } from "@/components/quote-basket";
 import { getProductById, products, type Product } from "@/data/products";
@@ -14,7 +14,7 @@ import {
   type BasketLine,
 } from "@/lib/quote-options";
 import { whatsappLink } from "@/lib/whatsapp";
-import { ARTWORK_MAX_BYTES, uploadArtwork } from "@/lib/artwork-upload";
+import { submitInquiryAction } from "@/lib/inquiry-actions";
 
 /*
   The quote flow.
@@ -38,11 +38,6 @@ type QuoteFormProps = {
   productId?: string;
   className?: string;
 };
-
-function formatSize(bytes: number): string {
-  if (bytes >= 1024 * 1024) return `${(bytes / (1024 * 1024)).toFixed(1)} MB`;
-  return `${Math.max(1, Math.round(bytes / 1024))} KB`;
-}
 
 function newLine(product: Product): BasketLine {
   return {
@@ -98,15 +93,6 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
   const [name, setName] = useState("");
   const [notes, setNotes] = useState("");
   const [error, setError] = useState("");
-  const [artwork, setArtwork] = useState<{ name: string; size: number; file: File } | null>(null);
-  const [artworkUrl, setArtworkUrl] = useState("");
-  const [progress, setProgress] = useState<number | null>(null);
-  const [uploadFailed, setUploadFailed] = useState(false);
-  const [linkText, setLinkText] = useState("");
-  const [dragging, setDragging] = useState(false);
-  const fileInput = useRef<HTMLInputElement>(null);
-  /** Counts picks, so a slow upload from an old file cannot overwrite a new one. */
-  const uploadRun = useRef(0);
 
   const { county, deadline } = basket.details;
 
@@ -147,23 +133,13 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
     }
   }
 
-  function buildMessage(uploadLink?: string) {
-    const finalLink = uploadLink ?? artworkUrl;
-    const artworkLine =
-      artwork !== null
-        ? finalLink !== ""
-          ? `Artwork: ${finalLink}`
-          : `Artwork attached: ${artwork.name}`
-        : linkText.trim() !== ""
-          ? `Artwork link: ${linkText.trim()}`
-          : undefined;
-
+  function buildMessage() {
     const itemLines = effectiveLines.flatMap((line, index) => {
       const product = getProductById(line.productId);
       if (product === undefined) return [];
       const rows = [
         `${index + 1}. ${product.name} — ${line.quantity.toLocaleString()} ${quantityUnit()}`,
-        ...describeLine(line, product).map((row) => `   ${row}`),
+        ...describeLine(line).map((row) => `   ${row}`),
       ];
       return rows;
     });
@@ -188,15 +164,12 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
       deadlineLine,
       name.trim() !== "" ? `Name / company: ${name.trim()}` : undefined,
       notes.trim() !== "" ? `Details: ${notes.trim()}` : undefined,
-      artworkLine,
     ]
       .filter((line): line is string => line !== undefined)
       .join("\n");
   }
 
   const link = whatsappLink(buildMessage());
-
-  const uploading = progress !== null;
 
   function validate(): boolean {
     for (const line of effectiveLines) {
@@ -220,93 +193,33 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
     return true;
   }
 
-  /*
-    The action is an ordinary link, not window.open(). Popup blockers and
-    in-app browsers (WhatsApp, Facebook, Instagram) silently kill window.open
-    on phones, and a real link also works before React has hydrated — the
-    server already rendered it with a valid default message.
-  */
-  async function startUpload(file: File) {
-    const run = ++uploadRun.current;
-    setProgress(0);
-    setUploadFailed(false);
-    setArtworkUrl("");
-    setError("");
-    try {
-      const url = await uploadArtwork(file, {
-        onProgress: (percent) => {
-          if (uploadRun.current === run) setProgress(percent);
-        },
-      });
-      if (uploadRun.current !== run) return;
-      setArtworkUrl(url);
-      setProgress(null);
-    } catch (uploadError) {
-      if (uploadRun.current !== run) return;
-      setProgress(null);
-      setUploadFailed(true);
-      setError(
-        uploadError instanceof Error
-          ? uploadError.message
-          : "The upload did not finish. Attach the file in the chat instead.",
-      );
-    }
-  }
-
-  function clearArtwork() {
-    uploadRun.current += 1;
-    setArtwork(null);
-    setArtworkUrl("");
-    setProgress(null);
-    setUploadFailed(false);
-    setError("");
-    if (fileInput.current !== null) fileInput.current.value = "";
-  }
-
-  function pickFile(file: File | undefined) {
-    if (file === undefined) return;
-    if (file.size > ARTWORK_MAX_BYTES) {
-      clearArtwork();
-      setError("That file is over 25MB — send it in the chat or share a link.");
-      return;
-    }
-    clearArtwork();
-    setArtwork({ name: file.name, size: file.size, file });
-    /* Upload at once, on every device, so the visitor sees it finish before
-       they press the button. */
-    void startUpload(file);
-  }
-
   function send() {
     if (!validate()) return;
-    if (uploading) return;
 
-    if (artwork !== null && artworkUrl === "") {
-      setError("Wait for the upload to finish, or attach the file in the chat.");
-      return;
-    }
+    // Store the request for follow-up in the admin area. This never blocks
+    // the WhatsApp redirect.
+    void submitInquiryAction({
+      name: name.trim() || undefined,
+      county: county || undefined,
+      deadline: deadline || undefined,
+      notes: notes.trim() || undefined,
+      products: effectiveLines
+        .map((line) => {
+          const product = getProductById(line.productId);
+          if (product === undefined) return null;
+          return { productId: product.id, name: product.name, quantity: line.quantity };
+        })
+        .filter((item): item is { productId: string; name: string; quantity: number } => item !== null),
+    });
 
     setError("");
-    window.location.assign(
-      whatsappLink(buildMessage(artworkUrl === "" ? undefined : artworkUrl)),
-    );
+    window.location.assign(whatsappLink(buildMessage()));
   }
 
   function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
-    if (!uploading) send();
+    send();
   }
-
-  const statusText =
-    artwork === null
-      ? ""
-      : progress !== null
-        ? `Uploading to secure storage… ${progress}%`
-        : artworkUrl !== ""
-          ? "Uploaded ✓ Link will be added to your message."
-          : uploadFailed
-            ? "Upload failed."
-            : "Waiting to upload…";
 
   const singleProduct =
     getProductById(singleLine.productId) ?? effectiveProducts[0] ?? products[0];
@@ -498,124 +411,6 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
           </label>
         </div>
 
-        {/* The file never sits on our site: the browser uploads it to Vercel
-            Blob and the WhatsApp message carries the link. */}
-        <div>
-          <span className="text-sm font-medium text-ink-600">Artwork (optional)</span>
-
-          <div
-            onDragOver={(event) => {
-              event.preventDefault();
-              setDragging(true);
-            }}
-            onDragLeave={() => setDragging(false)}
-            onDrop={(event) => {
-              event.preventDefault();
-              setDragging(false);
-              pickFile(event.dataTransfer.files?.[0]);
-            }}
-            className={`mt-1.5 rounded-2xl border border-dashed px-4 py-4 transition-colors ${
-              dragging
-                ? "border-brand-500 bg-surface ring-2 ring-brand-500/20"
-                : "border-line bg-surface"
-            }`}
-          >
-            {artwork === null ? (
-              <div className="flex flex-col items-start gap-3 sm:flex-row sm:items-center">
-                <label
-                  htmlFor="artwork-file"
-                  className="cursor-pointer rounded-full bg-brand-900 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-800"
-                >
-                  Choose file
-                </label>
-                <span className="text-xs text-ink-400">
-                  or drag and drop it here — PDF, AI, EPS, SVG, PNG, JPG, ZIP
-                </span>
-              </div>
-            ) : (
-              <div>
-                <div className="flex items-center justify-between gap-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-medium text-heading">
-                      {artwork.name}
-                    </p>
-                    <p className="text-xs text-ink-400">{formatSize(artwork.size)}</p>
-                  </div>
-                  <div className="flex shrink-0 items-center gap-3">
-                    {uploadFailed && (
-                      <button
-                        type="button"
-                        onClick={() => void startUpload(artwork.file)}
-                        className="rounded-full bg-brand-900 px-3 py-1.5 text-xs font-semibold text-white hover:bg-brand-800"
-                      >
-                        Retry
-                      </button>
-                    )}
-                    <button
-                      type="button"
-                      onClick={clearArtwork}
-                      className="text-xs font-medium text-ink-400 underline underline-offset-2 hover:text-heading"
-                    >
-                      Remove
-                    </button>
-                  </div>
-                </div>
-
-                {progress !== null && (
-                  <div className="mt-3 h-1.5 w-full overflow-hidden rounded-full bg-line">
-                    <div
-                      className="h-full rounded-full bg-brand-600 transition-[width] duration-200"
-                      style={{ width: `${progress}%` }}
-                    />
-                  </div>
-                )}
-
-                <p
-                  aria-live="polite"
-                  className={`mt-2 text-xs font-medium ${
-                    uploadFailed
-                      ? "text-red-600"
-                      : artworkUrl !== ""
-                        ? "text-green-700"
-                        : "text-ink-600"
-                  }`}
-                >
-                  {statusText}
-                </p>
-              </div>
-            )}
-
-            <input
-              ref={fileInput}
-              id="artwork-file"
-              type="file"
-              accept=".pdf,.ai,.eps,.svg,.png,.jpg,.jpeg,.webp,.zip"
-              onChange={(event) => pickFile(event.target.files?.[0])}
-              className="sr-only"
-            />
-          </div>
-
-          <p className="mt-1.5 text-xs leading-relaxed text-ink-400">
-            Logo, proof or reference, up to 25MB. The file is stored for us
-            and the link goes into your WhatsApp message.
-          </p>
-
-          {artwork === null && (
-            <label className="mt-3 block">
-              <span className="text-xs font-medium text-ink-600">
-                Or paste a link to the file (Google Drive, WeTransfer)
-              </span>
-              <input
-                type="url"
-                inputMode="url"
-                value={linkText}
-                onChange={(event) => setLinkText(event.target.value)}
-                placeholder="https://…"
-                className={fieldClass}
-              />
-            </label>
-          )}
-        </div>
       </div>
 
       <a
@@ -624,26 +419,19 @@ export default function QuoteForm({ productId, className = "" }: QuoteFormProps)
         target="_blank"
         rel="noopener noreferrer"
         onClick={(event) => {
-          /* Every click goes through send(), so the upload can finish first.
-             Before hydration the plain href still works. */
           event.preventDefault();
-          if (!uploading) send();
+          send();
         }}
-        aria-disabled={anyInvalid || uploading}
-        aria-busy={uploading}
+        aria-disabled={anyInvalid}
         className={`mt-6 block w-full rounded-full px-6 py-3.5 text-center text-sm font-semibold transition-colors ${
           anyInvalid
             ? "cursor-not-allowed bg-line text-ink-400"
-            : uploading
-              ? "cursor-wait bg-line text-ink-600"
-              : "bg-accent-500 text-brand-950 hover:bg-accent-400"
+            : "bg-accent-500 text-brand-950 hover:bg-accent-400"
         }`}
       >
-        {uploading
-          ? `Uploading artwork… ${progress}%`
-          : basketMode
-            ? `Send quote for ${basket.lines.length} ${basket.lines.length === 1 ? "item" : "items"} on WhatsApp`
-            : "Send on WhatsApp"}
+        {basketMode
+          ? `Send quote for ${basket.lines.length} ${basket.lines.length === 1 ? "item" : "items"} on WhatsApp`
+          : "Send on WhatsApp"}
       </a>
 
       {error !== "" && (

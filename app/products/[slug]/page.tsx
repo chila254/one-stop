@@ -8,11 +8,10 @@ import ProductCard from "@/components/product-card";
 import QuoteForm from "@/components/quote-form";
 import {
   categoryLabels,
-  getProductById,
   productImage,
   productImageAlt,
-  products,
 } from "@/data/products";
+import { getProductBySlug, getProducts } from "@/lib/products";
 import { baseUrl } from "@/lib/base-url";
 import { site } from "@/data/site";
 
@@ -20,17 +19,22 @@ type ProductPageProps = {
   params: Promise<{ slug: string }>;
 };
 
-export function generateStaticParams() {
-  return products.map((product) => ({ slug: product.id }));
+export async function generateStaticParams() {
+  try {
+    const products = await getProducts();
+    return products.map((product) => ({ slug: product.id }));
+  } catch {
+    return [];
+  }
 }
 
 export async function generateMetadata({
   params,
 }: ProductPageProps): Promise<Metadata> {
   const { slug } = await params;
-  const product = getProductById(slug);
+  const product = await getProductBySlug(slug);
 
-  if (product === undefined) {
+  if (product === null) {
     return { title: "Product not found" };
   }
 
@@ -92,15 +96,16 @@ const categoryAccent: Record<string, { gradient: string; badge: string; badgeTex
 
 async function ProductDetail({ params }: ProductPageProps) {
   const { slug } = await params;
-  const product = getProductById(slug);
+  const product = await getProductBySlug(slug);
 
-  if (product === undefined) {
+  if (product === null) {
     notFound();
   }
 
-  const related = products
+  const allProducts = await getProducts();
+  const related = allProducts
     .filter((item) => item.id !== product.id && item.category === product.category)
-    .concat(products.filter((item) => item.id !== product.id && item.category !== product.category))
+    .concat(allProducts.filter((item) => item.id !== product.id && item.category !== product.category))
     .slice(0, 3);
 
   const accent = categoryAccent[product.category] ?? categoryAccent.corporate;

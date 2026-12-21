@@ -4,6 +4,7 @@ import Reveal from "@/components/reveal";
 import HeroReel from "@/components/hero-reel";
 import FaqAccordion from "@/components/faq-accordion";
 import { site } from "@/data/site";
+import { getSiteContent } from "@/lib/site-content";
 
 /* ─────────────────────────────────────────────
    Static data
@@ -142,7 +143,8 @@ const processSteps = [
 /* ─────────────────────────────────────────────
    Page
 ───────────────────────────────────────────── */
-export default function HomePage() {
+export default async function HomePage() {
+  const content = await getSiteContent();
   return (
     <>
       {/* ══════════════════════════════════════
@@ -168,19 +170,11 @@ export default function HomePage() {
           </p>
 
           <h1 className="mt-6 max-w-3xl text-[clamp(2.6rem,5.5vw,5rem)] font-light leading-[0.95] tracking-[-0.03em]">
-            Apparel made
-            <br />
-            for work, teams
-            <br />
-            <em className="font-serif font-normal italic text-accent-400">
-              and the moment.
-            </em>
+            {content.heroHeadline}
           </h1>
 
           <p className="mt-7 max-w-xl text-base leading-relaxed text-white/80">
-            We make corporate wear, safety gear, uniforms and campaign
-            apparel — including tote bags, lesos and Maasai fleece — for
-            organisations across Kenya.
+            {content.heroSubheadline}
           </p>
 
           <div className="mt-10 flex flex-wrap gap-3">
@@ -547,13 +541,13 @@ export default function HomePage() {
                 <em className="font-serif font-normal italic text-accent-500">Kilome Road.</em>
               </h2>
               <address className="mt-5 not-italic text-base leading-relaxed text-ink-600">
-                {site.addressLines.map((line) => (
+                {content.addressLines.map((line) => (
                   <span key={line} className="block">
                     {line}
                   </span>
                 ))}
               </address>
-              <p className="mt-3 text-sm text-ink-600">{site.hours}</p>
+              <p className="mt-3 text-sm text-ink-600">{content.hours}</p>
               <div className="mt-6 flex flex-wrap gap-3">
                 <a
                   href={site.location.mapsUrl}

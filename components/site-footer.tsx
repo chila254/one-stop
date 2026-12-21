@@ -1,6 +1,7 @@
 import Image from "next/image";
 import Link from "next/link";
 import { site } from "@/data/site";
+import { getSiteContent } from "@/lib/site-content";
 
 // Phones/address come from data/site.ts — one source of truth.
 
@@ -18,7 +19,8 @@ const exploreLinks = [
   { href: "/#contact", label: "Contact" },
 ];
 
-export default function SiteFooter() {
+export default async function SiteFooter() {
+  const content = await getSiteContent();
   return (
     <footer className="bg-brand-950 text-ink-100">
       <div className="mx-auto max-w-7xl px-5 pt-16 sm:px-6">
@@ -54,7 +56,7 @@ export default function SiteFooter() {
               </span>
             </Link>
             <p className="mt-5 max-w-xs text-sm leading-relaxed text-ink-100/60">
-              {site.tagline}
+              {content.tagline}
             </p>
             <p className="mt-5 font-mono text-[10px] uppercase tracking-[0.16em] text-ink-100/40">
               Corporate · Safety · Uniforms · Political
@@ -66,13 +68,13 @@ export default function SiteFooter() {
               Visit us
             </p>
             <address className="mt-4 text-sm not-italic leading-relaxed text-ink-100/65">
-              {site.addressLines.map((line) => (
+              {content.addressLines.map((line) => (
                 <span key={line} className="block">
                   {line}
                 </span>
               ))}
             </address>
-            <p className="mt-4 text-sm text-ink-100/45">{site.hours}</p>
+            <p className="mt-4 text-sm text-ink-100/45">{content.hours}</p>
             <a
               href={site.location.mapsUrl}
               target="_blank"
@@ -88,16 +90,14 @@ export default function SiteFooter() {
               Talk to us
             </p>
             <ul className="mt-4 space-y-2 text-sm text-ink-100/65">
-              {site.phones.map((phone) => (
-                <li key={phone}>
-                  <a href={`tel:${phone.replace(/\s+/g, "")}`} className="transition-colors hover:text-white">
-                    {phone}
-                  </a>
-                </li>
-              ))}
+              <li>
+                <a href={`tel:${content.phone.replace(/\s+/g, "")}`} className="transition-colors hover:text-white">
+                  {content.phone}
+                </a>
+              </li>
               <li>
                 <a
-                  href={`https://wa.me/${site.phones[0].replace(/\D/g, "")}`}
+                  href={`https://wa.me/${content.phone.replace(/\D/g, "")}`}
                   target="_blank"
                   rel="noopener noreferrer"
                   className="transition-colors hover:text-white"

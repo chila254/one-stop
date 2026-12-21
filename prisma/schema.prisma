@@ -1,4 +1,4 @@
-// Prisma schema for the careers section.
+// Prisma schema for the One Stop Garments admin area.
 // Run `npx prisma migrate dev` after changing models, then `npx prisma generate`.
 
 generator client {
@@ -8,6 +8,13 @@ generator client {
 
 datasource db {
   provider = "postgresql"
+}
+
+enum ProductCategory {
+  corporate
+  safety
+  uniforms
+  political
 }
 
 /// One row (id = 1) holds the editable text and artwork for /careers.
@@ -29,11 +36,60 @@ model CareerOpening {
   location       String   @default("Nairobi workshop")
   description    String
   artworkUrl     String?
-  artworkAlt      String?
+  artworkAlt     String?
   sortOrder      Int      @default(0)
   published      Boolean  @default(true)
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
   @@index([published, sortOrder])
+}
+
+/// A product in the public catalogue. `slug` matches the URL /products/[slug].
+model Product {
+  id        String          @id @default(cuid())
+  slug      String          @unique
+  name      String
+  summary   String
+  detail    String
+  category  ProductCategory
+  imageUrl  String?
+  imageAlt  String?
+  sortOrder Int             @default(0)
+  published Boolean         @default(true)
+  createdAt DateTime        @default(now())
+  updatedAt DateTime        @updatedAt
+
+  @@index([published, category, sortOrder])
+}
+
+/// A quote request sent from the website. Stored for follow-up in admin.
+model Inquiry {
+  id         String   @id @default(cuid())
+  name       String?
+  email      String?
+  phone      String?
+  county     String?
+  deadline   DateTime?
+  products   Json?
+  notes      String?
+  artworkUrl String?
+  status     String   @default("new")
+  createdAt  DateTime @default(now())
+  updatedAt  DateTime @updatedAt
+
+  @@index([status, createdAt])
+}
+
+/// One row (id = 1) holds editable site-wide content.
+model SiteContent {
+  id              Int      @id @default(1)
+  siteName        String   @default("One Stop Garments")
+  tagline         String   @default("Corporate, safety, uniform and political apparel — made and printed in Nairobi.")
+  phone           String   @default("+254 731 772 399")
+  addressLines    String   @default("2nd Floor, New Meloniah Building\nJunction of Kilome Rd & Keekorok Road\nNairobi, Kenya")
+  hours           String   @default("Monday to Saturday, 8:00am – 6:00pm")
+  heroHeadline    String   @default("Apparel made for work, teams and the moment.")
+  heroSubheadline String   @default("We make corporate wear, safety gear, uniforms and campaign apparel — including tote bags, lesos and Maasai fleece — for organisations across Kenya.")
+  updatedAt       DateTime @updatedAt
 }

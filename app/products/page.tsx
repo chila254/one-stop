@@ -2,7 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import ProductCatalogue from "@/components/product-catalogue";
 import QuoteForm from "@/components/quote-form";
-import { products } from "@/data/products";
+import { getProducts } from "@/lib/products";
 import { site } from "@/data/site";
 
 export const metadata: Metadata = {
@@ -12,7 +12,8 @@ export const metadata: Metadata = {
   alternates: { canonical: "/products" },
 };
 
-export default function ProductsPage() {
+export default async function ProductsPage() {
+  const products = await getProducts();
   return (
     <>
       {/* Page hero */}
@@ -36,7 +37,7 @@ export default function ProductsPage() {
 
       {/* Catalogue — sticky filter bar + product grids */}
       <div className="bg-card">
-        <ProductCatalogue />
+        <ProductCatalogue products={products} />
       </div>
 
       {/* Quote CTA */}

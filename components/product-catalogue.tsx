@@ -5,7 +5,8 @@ import ProductCard from "@/components/product-card";
 import Link from "next/link";
 import {
   categoryLabels,
-  products,
+  products as staticProducts,
+  type Product,
   type ProductCategory,
 } from "@/data/products";
 import { productSearchText } from "@/lib/quote-options";
@@ -34,7 +35,12 @@ const categoryHeadingColor: Record<ProductCategory, string> = {
 
 type ActiveCategory = "all" | ProductCategory;
 
-export default function ProductCatalogue() {
+type ProductCatalogueProps = {
+  products?: Product[];
+};
+
+export default function ProductCatalogue({ products }: ProductCatalogueProps) {
+  const list = products && products.length > 0 ? products : staticProducts;
   const [query, setQuery]           = useState("");
   const [activeCategory, setActive] = useState<ActiveCategory>("all");
   const [sort, setSort]             = useState<"default" | "name">("default");
@@ -42,7 +48,7 @@ export default function ProductCatalogue() {
   const results = useMemo(() => {
     const terms = query.toLowerCase().split(/\s+/).filter(Boolean);
 
-    const filtered = products.filter((p) => {
+    const filtered = list.filter((p) => {
       if (activeCategory !== "all" && p.category !== activeCategory) return false;
       if (terms.length === 0) return true;
       return terms.every((t) => productSearchText(p).includes(t));
@@ -52,14 +58,14 @@ export default function ProductCatalogue() {
     const sorted = [...filtered];
     sorted.sort((a, b) => a.name.localeCompare(b.name));
     return sorted;
-  }, [query, activeCategory, sort]);
+  }, [query, activeCategory, sort, list]);
 
   const searching = query.trim() !== "" || sort !== "default";
   /* In search/sort mode show a flat grid; default shows grouped sections */
   const grouped = activeCategory === "all" && !searching;
 
   /* Category tab counts (against full list, not filtered) */
-  const countFor = (cat: ProductCategory) => products.filter((p) => p.category === cat).length;
+  const countFor = (cat: ProductCategory) => list.filter((p) => p.category === cat).length;
 
   return (
     <div>
@@ -71,7 +77,7 @@ export default function ProductCatalogue() {
           <div className="flex items-center gap-1 overflow-x-auto pb-0 pt-3 scrollbar-none sm:gap-2">
             {(["all", ...categoryOrder] as const).map((cat) => {
               const label = cat === "all" ? "All products" : categoryLabels[cat];
-              const count = cat === "all" ? products.length : countFor(cat);
+              const count = cat === "all" ? list.length : countFor(cat);
               const active = activeCategory === cat;
               return (
                 <button
@@ -122,9 +128,9 @@ export default function ProductCatalogue() {
       {/* ── Result count ── */}
       <div className="mx-auto max-w-7xl px-5 pb-0 pt-5 sm:px-6">
         <p className="text-xs text-ink-400">
-          {results.length === products.length
-            ? `${products.length} products`
-            : `${results.length} of ${products.length} products`}
+          {results.length === list.length
+            ? `${list.length} products`
+            : `${results.length} of ${list.length} products`}
           {query.trim() !== "" && (
             <button
               type="button"
