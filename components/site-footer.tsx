@@ -15,6 +15,7 @@ const exploreLinks = [
   { href: "/campaign", label: "Campaigns" },
   { href: "/work", label: "Work" },
   { href: "/careers", label: "Careers" },
+  { href: "/blog", label: "Blog" },
   { href: "/#process", label: "How it works" },
   { href: "/#contact", label: "Contact" },
 ];

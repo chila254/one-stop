@@ -6,5 +6,6 @@ export const navLinks = [
   { href: "/campaign", label: "Campaigns" },
   { href: "/work", label: "Work" },
   { href: "/careers", label: "Careers" },
+  { href: "/blog", label: "Blog" },
   { href: "/quote", label: "Get a quote" },
 ];
