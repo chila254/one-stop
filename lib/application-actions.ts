@@ -121,6 +121,21 @@ export async function updateApplicationStatusAction(id: string, status: string) 
   revalidatePath("/admin/applications");
 }
 
+export async function updateApplicationNotesAction(
+  id: string,
+  formData: FormData,
+) {
+  await requireAdmin();
+  const notes = String(formData.get("notes") ?? "").trim();
+  const prisma = getPrisma();
+  await prisma.jobApplication.update({
+    where: { id },
+    data: { notes: notes || null },
+  });
+  revalidatePath("/admin");
+  revalidatePath("/admin/applications");
+}
+
 export async function deleteApplicationAction(id: string) {
   await requireAdmin();
   const prisma = getPrisma();

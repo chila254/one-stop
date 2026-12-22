@@ -12,6 +12,7 @@ export type JobApplicationView = {
   coverLetterUrl: string | null;
   coverLetterText: string | null;
   status: string;
+  notes: string | null;
   createdAt: Date;
 };
 
@@ -31,6 +32,7 @@ export async function getJobApplications(): Promise<JobApplicationView[]> {
     coverLetterUrl: row.coverLetterUrl,
     coverLetterText: row.coverLetterText,
     status: row.status,
+    notes: row.notes,
     createdAt: row.createdAt,
   }));
 }
