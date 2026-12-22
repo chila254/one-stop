@@ -4,19 +4,44 @@ import { getPrisma } from "@/lib/prisma";
 export const instant = false;
 
 export default async function AdminDashboardPage() {
-  let counts = { roles: 0, products: 0, inquiries: 0, newInquiries: 0, posts: 0, applications: 0 };
+  let counts = {
+    roles: 0,
+    products: 0,
+    inquiries: 0,
+    newInquiries: 0,
+    posts: 0,
+    applications: 0,
+    newApplications: 0,
+  };
   let dbError = false;
   try {
     const prisma = getPrisma();
-    const [roles, products, inquiries, newInquiries, posts, applications] = await Promise.all([
+    const [
+      roles,
+      products,
+      inquiries,
+      newInquiries,
+      posts,
+      applications,
+      newApplications,
+    ] = await Promise.all([
       prisma.careerOpening.count(),
       prisma.product.count(),
       prisma.inquiry.count(),
       prisma.inquiry.count({ where: { status: "new" } }),
       prisma.blogPost.count(),
       prisma.jobApplication.count(),
+      prisma.jobApplication.count({ where: { status: "new" } }),
     ]);
-    counts = { roles, products, inquiries, newInquiries, posts, applications };
+    counts = {
+      roles,
+      products,
+      inquiries,
+      newInquiries,
+      posts,
+      applications,
+      newApplications,
+    };
   } catch (error) {
     console.error("Could not load dashboard counts:", error);
     dbError = true;
@@ -29,6 +54,7 @@ export default async function AdminDashboardPage() {
     { label: "New inquiries", value: counts.newInquiries, href: "/admin/inquiries" },
     { label: "Blog posts", value: counts.posts, href: "/admin/blog" },
     { label: "Applications", value: counts.applications, href: "/admin/applications" },
+    { label: "New applications", value: counts.newApplications, href: "/admin/applications" },
   ];
 
   return (

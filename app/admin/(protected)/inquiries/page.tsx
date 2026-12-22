@@ -1,9 +1,25 @@
-import { updateInquiryStatusAction, deleteInquiryAction } from "@/lib/inquiry-actions";
+import {
+  deleteInquiryAction,
+  updateInquiryStatusAction,
+} from "@/lib/inquiry-actions";
 import { getInquiries } from "@/lib/inquiries";
 
 export const instant = false;
 
-export default async function AdminInquiriesPage() {
+type SearchParams = {
+  q?: string;
+  status?: string;
+};
+
+export default async function AdminInquiriesPage({
+  searchParams,
+}: {
+  searchParams: Promise<SearchParams>;
+}) {
+  const params = await searchParams;
+  const query = (params.q ?? "").trim().toLowerCase();
+  const statusFilter = (params.status ?? "").trim();
+
   let inquiries: Awaited<ReturnType<typeof getInquiries>> = [];
   let error = false;
   try {
@@ -13,13 +29,32 @@ export default async function AdminInquiriesPage() {
     error = true;
   }
 
+  const statuses = Array.from(
+    new Set(inquiries.map((inquiry) => inquiry.status)),
+  );
+
+  const filtered = inquiries.filter((inquiry) => {
+    if (statusFilter && inquiry.status !== statusFilter) return false;
+    if (!query) return true;
+    const haystack = [
+      inquiry.name ?? "",
+      inquiry.email ?? "",
+      inquiry.phone ?? "",
+      inquiry.county ?? "",
+      inquiry.notes ?? "",
+    ]
+      .join(" ")
+      .toLowerCase();
+    return haystack.includes(query);
+  });
+
   return (
     <div className="space-y-6">
       <div>
         <h1 className="text-3xl font-light tracking-tight text-heading">
           Inquiries{" "}
           <em className="font-serif italic text-brand-600">
-            ({inquiries.length})
+            ({filtered.length})
           </em>
         </h1>
         <p className="mt-2 text-sm text-ink-600">
@@ -27,19 +62,47 @@ export default async function AdminInquiriesPage() {
         </p>
       </div>
 
+      <form method="get" className="flex flex-wrap gap-3">
+        <input
+          type="search"
+          name="q"
+          defaultValue={params.q ?? ""}
+          placeholder="Search name, email, phone, county..."
+          className="min-w-[220px] flex-1 rounded-full border border-line bg-card px-4 py-2 text-sm text-heading outline-none focus:border-brand-500"
+        />
+        <select
+          name="status"
+          defaultValue={statusFilter}
+          className="rounded-full border border-line bg-card px-4 py-2 text-sm text-heading outline-none focus:border-brand-500"
+        >
+          <option value="">All statuses</option>
+          {statuses.map((status) => (
+            <option key={status} value={status}>
+              {status}
+            </option>
+          ))}
+        </select>
+        <button
+          type="submit"
+          className="rounded-full bg-brand-600 px-4 py-2 text-xs font-semibold text-white transition-colors hover:bg-brand-700"
+        >
+          Filter
+        </button>
+      </form>
+
       {error && (
         <div className="rounded-2xl border border-line bg-card p-6 text-sm text-ink-600">
           The database could not be reached.
         </div>
       )}
 
-      {inquiries.length === 0 ? (
+      {filtered.length === 0 ? (
         <div className="rounded-2xl border border-dashed border-line bg-card p-8 text-center">
-          <p className="text-base font-semibold text-heading">No inquiries yet.</p>
+          <p className="text-base font-semibold text-heading">No inquiries found.</p>
         </div>
       ) : (
         <ul className="space-y-4">
-          {inquiries.map((inquiry) => (
+          {filtered.map((inquiry) => (
             <li key={inquiry.id} className="rounded-2xl border border-line bg-card p-5">
               <div className="flex flex-wrap items-start justify-between gap-4">
                 <div className="min-w-0">
