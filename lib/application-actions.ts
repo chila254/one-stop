@@ -3,6 +3,7 @@
 import { revalidatePath } from "next/cache";
 import { requireAdmin } from "@/lib/auth";
 import { getPrisma } from "@/lib/prisma";
+import { notifyAdminOfApplication } from "@/lib/application-email";
 
 export type ApplicationActionState =
   | {
@@ -90,6 +91,17 @@ export async function submitJobApplicationAction(
         coverLetterText: coverLetterText || null,
         status: "new",
       },
+    });
+
+    await notifyAdminOfApplication({
+      name,
+      email: email || null,
+      phone: phone || null,
+      roleTitle: roleTitle || null,
+      cvUrl: cvUrl || null,
+      cvText: cvText || null,
+      coverLetterUrl: coverLetterUrl || null,
+      coverLetterText: coverLetterText || null,
     });
   } catch (error) {
     console.error("Could not save job application:", error);
