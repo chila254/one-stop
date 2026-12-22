@@ -2,7 +2,7 @@ import Image from "next/image";
 import Link from "next/link";
 import MobileNav from "@/components/mobile-nav";
 import { QuoteBasketButton } from "@/components/quote-basket";
-import { navLinks } from "@/components/nav-links";
+import DesktopNav from "@/components/desktop-nav";
 import ThemeToggle from "@/components/theme-toggle";
 import { site } from "@/data/site";
 
@@ -24,20 +24,7 @@ export default function SiteHeader() {
         </Link>
 
         {/* Full row from 1024px up; phones get the menu instead. */}
-        <nav aria-label="Main" className="hidden lg:block">
-          <ul className="flex items-center gap-x-7 text-[11px] font-semibold uppercase tracking-[0.16em] text-white/72">
-            {navLinks.map((link) => (
-              <li key={link.href}>
-                <Link
-                  href={link.href}
-                  className="transition-colors duration-200 hover:text-white"
-                >
-                  {link.label}
-                </Link>
-              </li>
-            ))}
-          </ul>
-        </nav>
+        <DesktopNav />
 
         <div className="flex items-center gap-2 sm:gap-3">
           <div className="hidden h-5 w-px bg-white/15 lg:block" aria-hidden />
