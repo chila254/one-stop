@@ -23,11 +23,13 @@ export function getAuthSecret(): string | null {
 }
 
 export function isAdminConfigured(): boolean {
-  return Boolean(
-    process.env.ADMIN_USERNAME &&
-      process.env.ADMIN_PASSWORD &&
-      getAuthSecret(),
+  const hasPrimary = Boolean(
+    process.env.ADMIN_USERNAME && process.env.ADMIN_PASSWORD,
   );
+  const hasSecondary = Boolean(
+    process.env.ADMIN_USERNAME_2 && process.env.ADMIN_PASSWORD_2,
+  );
+  return (hasPrimary || hasSecondary) && Boolean(getAuthSecret());
 }
 
 function sign(value: string, secret: string): string {
@@ -43,12 +45,29 @@ function safeEqual(a: string, b: string): boolean {
 
 /** Checks a submitted username and password against the env values. */
 export function checkAdminCredentials(username: string, password: string): boolean {
-  const expectedUser = process.env.ADMIN_USERNAME;
-  const expectedPassword = process.env.ADMIN_PASSWORD;
-  if (!expectedUser || !expectedPassword) {
-    return false;
+  const primaryUser = process.env.ADMIN_USERNAME;
+  const primaryPassword = process.env.ADMIN_PASSWORD;
+  if (primaryUser && primaryPassword) {
+    if (
+      safeEqual(username, primaryUser) &&
+      safeEqual(password, primaryPassword)
+    ) {
+      return true;
+    }
   }
-  return safeEqual(username, expectedUser) && safeEqual(password, expectedPassword);
+
+  const secondaryUser = process.env.ADMIN_USERNAME_2;
+  const secondaryPassword = process.env.ADMIN_PASSWORD_2;
+  if (secondaryUser && secondaryPassword) {
+    if (
+      safeEqual(username, secondaryUser) &&
+      safeEqual(password, secondaryPassword)
+    ) {
+      return true;
+    }
+  }
+
+  return false;
 }
 
 /** Creates a signed cookie value for a successful login. */

@@ -15,8 +15,17 @@ export async function notifyAdminOfApplication(
   application: ApplicationEmailData,
 ): Promise<void> {
   const apiKey = process.env.RESEND_API_KEY;
-  const adminEmail = process.env.ADMIN_EMAIL;
-  if (!apiKey || !adminEmail) {
+  const recipients = [
+    ...(process.env.ADMIN_EMAIL ?? "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean),
+    ...(process.env.ADMIN_EMAIL_2 ?? "")
+      .split(",")
+      .map((value) => value.trim())
+      .filter(Boolean),
+  ];
+  if (!apiKey || recipients.length === 0) {
     return;
   }
 
@@ -45,7 +54,7 @@ export async function notifyAdminOfApplication(
   try {
     await resend.emails.send({
       from,
-      to: adminEmail,
+      to: recipients,
       subject: `New job application: ${application.name}`,
       text: lines.join("\n"),
     });
