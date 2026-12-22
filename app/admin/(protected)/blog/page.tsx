@@ -77,6 +77,12 @@ export default async function AdminBlogPage() {
               </div>
               <div className="flex items-center gap-2">
                 <Link
+                  href={`/blog/preview/${post.id}`}
+                  className="rounded-full border border-line px-4 py-1.5 text-xs font-semibold text-heading transition-colors hover:border-brand-500"
+                >
+                  Preview
+                </Link>
+                <Link
                   href={`/admin/blog/${post.id}`}
                   className="rounded-full border border-line px-4 py-1.5 text-xs font-semibold text-heading transition-colors hover:border-brand-500"
                 >

@@ -54,7 +54,10 @@ export async function getBlogPosts(): Promise<BlogPostView[]> {
   try {
     const prisma = getPrisma();
     const rows = await prisma.blogPost.findMany({
-      where: { published: true },
+      where: {
+        published: true,
+        OR: [{ publishedAt: null }, { publishedAt: { lte: new Date() } }],
+      },
       orderBy: [{ publishedAt: "desc" }, { createdAt: "desc" }],
     });
     return rows.map(mapPost);
@@ -74,6 +77,7 @@ export async function getBlogPostBySlug(slug: string): Promise<BlogPostView | nu
     const row = await prisma.blogPost.findUnique({ where: { slug } });
     if (!row) return null;
     if (!row.published) return null;
+    if (row.publishedAt && row.publishedAt > new Date()) return null;
     return mapPost(row);
   } catch (error) {
     console.error("Could not load blog post:", error);

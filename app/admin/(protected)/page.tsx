@@ -13,6 +13,8 @@ export default async function AdminDashboardPage() {
     applications: 0,
     newApplications: 0,
   };
+  let inquiryStatuses: { status: string; count: number }[] = [];
+  let applicationStatuses: { status: string; count: number }[] = [];
   let dbError = false;
   try {
     const prisma = getPrisma();
@@ -33,6 +35,20 @@ export default async function AdminDashboardPage() {
       prisma.jobApplication.count(),
       prisma.jobApplication.count({ where: { status: "new" } }),
     ]);
+    const inquiryGroups = (await Promise.resolve(
+      prisma.inquiry.groupBy({ by: ["status"], _count: { _all: true } }),
+    )) as Array<{ status: string; _count: { _all: number } }>;
+    const applicationGroups = (await Promise.resolve(
+      prisma.jobApplication.groupBy({ by: ["status"], _count: { _all: true } }),
+    )) as Array<{ status: string; _count: { _all: number } }>;
+    inquiryStatuses = inquiryGroups.map((group) => ({
+      status: group.status,
+      count: group._count._all,
+    }));
+    applicationStatuses = applicationGroups.map((group) => ({
+      status: group.status,
+      count: group._count._all,
+    }));
     counts = {
       roles,
       products,
@@ -66,6 +82,15 @@ export default async function AdminDashboardPage() {
         </p>
       </div>
 
+      <div>
+        <Link
+          href="/api/admin/export"
+          className="rounded-full border border-line px-4 py-2 text-xs font-semibold text-heading transition-colors hover:border-brand-500"
+        >
+          Export all data
+        </Link>
+      </div>
+
       {dbError && (
         <div className="rounded-2xl border border-line bg-card p-6 text-sm text-ink-600">
           The database could not be reached. Check DATABASE_URL and migrations.
@@ -85,6 +110,61 @@ export default async function AdminDashboardPage() {
             <p className="mt-2 text-3xl font-light text-heading">{card.value}</p>
           </Link>
         ))}
+      </div>
+
+      <div className="grid gap-4 sm:grid-cols-2">
+        <div className="rounded-2xl border border-line bg-card p-5">
+          <h2 className="text-lg font-semibold text-heading">Inquiry statuses</h2>
+          <div className="mt-4 space-y-3">
+            {inquiryStatuses.length === 0 ? (
+              <p className="text-sm text-ink-600">No data yet.</p>
+            ) : (
+              inquiryStatuses.map((item) => {
+                const max = Math.max(...inquiryStatuses.map((x) => x.count), 1);
+                return (
+                  <div key={item.status}>
+                    <div className="flex items-center justify-between text-xs text-ink-600">
+                      <span>{item.status}</span>
+                      <span>{item.count}</span>
+                    </div>
+                    <div className="mt-1 h-2 rounded-full bg-surface">
+                      <div
+                        className="h-2 rounded-full bg-brand-600"
+                        style={{ width: `${(item.count / max) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
+        <div className="rounded-2xl border border-line bg-card p-5">
+          <h2 className="text-lg font-semibold text-heading">Application statuses</h2>
+          <div className="mt-4 space-y-3">
+            {applicationStatuses.length === 0 ? (
+              <p className="text-sm text-ink-600">No data yet.</p>
+            ) : (
+              applicationStatuses.map((item) => {
+                const max = Math.max(...applicationStatuses.map((x) => x.count), 1);
+                return (
+                  <div key={item.status}>
+                    <div className="flex items-center justify-between text-xs text-ink-600">
+                      <span>{item.status}</span>
+                      <span>{item.count}</span>
+                    </div>
+                    <div className="mt-1 h-2 rounded-full bg-surface">
+                      <div
+                        className="h-2 rounded-full bg-accent-500"
+                        style={{ width: `${(item.count / max) * 100}%` }}
+                      />
+                    </div>
+                  </div>
+                );
+              })
+            )}
+          </div>
+        </div>
       </div>
 
       <div className="grid gap-4 sm:grid-cols-2">

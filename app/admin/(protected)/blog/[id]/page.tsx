@@ -25,6 +25,7 @@ export default async function EditBlogPostPage({ params }: Props) {
           coverUrl: post.coverUrl,
           coverAlt: post.coverAlt,
           published: post.published,
+          publishedAt: post.publishedAt,
         }}
       />
     </div>

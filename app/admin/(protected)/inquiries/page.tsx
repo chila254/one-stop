@@ -138,6 +138,18 @@ export default async function AdminInquiriesPage({
                   )}
                 </div>
                 <div className="flex items-center gap-2">
+                  {inquiry.email ? (
+                    <a
+                      href={`mailto:${inquiry.email}?subject=${encodeURIComponent(
+                        "Your quote request at One Stop Garments",
+                      )}&body=${encodeURIComponent(
+                        `Hi ${inquiry.name || "there"},\n\nThank you for your quote request. We will review it and get back to you soon.\n\nBest regards,\nOne Stop Garments`,
+                      )}`}
+                      className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-heading transition-colors hover:border-brand-500"
+                    >
+                      Reply
+                    </a>
+                  ) : null}
                   <form action={updateInquiryStatusAction.bind(null, inquiry.id, "read")}>
                     <button
                       type="submit"

@@ -32,8 +32,15 @@ export async function createBlogPostAction(formData: FormData) {
   const coverUrl = text(formData, "coverUrl");
   const coverAlt = text(formData, "coverAlt");
   const published = parsePublished(formData.get("published"));
+  const publishedAtInput = text(formData, "publishedAt");
 
   if (!slug || !title || !excerpt || !body) throw new Error("Missing fields.");
+
+  const publishedAt = published
+    ? publishedAtInput
+      ? new Date(publishedAtInput)
+      : new Date()
+    : null;
 
   const prisma = getPrisma();
   await prisma.blogPost.create({
@@ -45,7 +52,7 @@ export async function createBlogPostAction(formData: FormData) {
       coverUrl: coverUrl || null,
       coverAlt: coverAlt || null,
       published,
-      publishedAt: published ? new Date() : null,
+      publishedAt,
     },
   });
   refreshBlog();
@@ -61,15 +68,17 @@ export async function updateBlogPostAction(id: string, formData: FormData) {
   const coverUrl = text(formData, "coverUrl");
   const coverAlt = text(formData, "coverAlt");
   const published = parsePublished(formData.get("published"));
+  const publishedAtInput = text(formData, "publishedAt");
 
   if (!slug || !title || !excerpt || !body) throw new Error("Missing fields.");
 
   const prisma = getPrisma();
   const existing = await prisma.blogPost.findUnique({ where: { id } });
-  const publishedAt =
-    published
-      ? existing?.publishedAt ?? new Date()
-      : null;
+  const publishedAt = published
+    ? publishedAtInput
+      ? new Date(publishedAtInput)
+      : (existing?.publishedAt ?? new Date())
+    : null;
 
   await prisma.blogPost.update({
     where: { id },

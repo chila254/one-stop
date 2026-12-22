@@ -1,20 +1,23 @@
 import { handleUpload, type HandleUploadBody } from "@vercel/blob/client";
-import { getAdminSession } from "@/lib/auth";
+import { requireAdmin } from "@/lib/auth";
 
-/*
-  Lets a signed-in admin send a careers image to Vercel Blob.
+const ALLOWED_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp", ".gif", ".svg"];
+const MAX_BYTES = 5 * 1024 * 1024;
 
-  Only image files up to 8 MB under careers/ are allowed. The browser then
-  keeps the returned public URL in the form.
-*/
-
-const ALLOWED_EXTENSIONS = [".png", ".jpg", ".jpeg", ".webp"];
-const MAX_BYTES = 8 * 1024 * 1024;
+const CONTENT_TYPES: Record<string, string> = {
+  ".png": "image/png",
+  ".jpg": "image/jpeg",
+  ".jpeg": "image/jpeg",
+  ".webp": "image/webp",
+  ".gif": "image/gif",
+  ".svg": "image/svg+xml",
+};
 
 export async function POST(request: Request): Promise<Response> {
-  const session = await getAdminSession();
-  if (!session) {
-    return Response.json({ error: "Unauthorised." }, { status: 401 });
+  try {
+    await requireAdmin();
+  } catch {
+    return Response.json({ error: "Admin login required." }, { status: 401 });
   }
 
   const body = (await request.json()) as HandleUploadBody;
@@ -25,15 +28,16 @@ export async function POST(request: Request): Promise<Response> {
       request,
       onBeforeGenerateToken: async (pathname) => {
         const lower = pathname.toLowerCase();
-        if (
-          !lower.startsWith("careers/") ||
-          !ALLOWED_EXTENSIONS.some((extension) => lower.endsWith(extension))
-        ) {
-          throw new Error("Use a PNG, JPG or WebP image.");
+        if (!lower.startsWith("admin/")) {
+          throw new Error("Invalid upload path.");
+        }
+        const extension = ALLOWED_EXTENSIONS.find((ext) => lower.endsWith(ext));
+        if (!extension) {
+          throw new Error("Use a PNG, JPG, WebP, GIF or SVG image.");
         }
 
         return {
-          allowedContentTypes: ["image/png", "image/jpeg", "image/webp"],
+          allowedContentTypes: [CONTENT_TYPES[extension]],
           maximumSizeInBytes: MAX_BYTES,
           addRandomSuffix: true,
         };

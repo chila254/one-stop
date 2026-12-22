@@ -1,7 +1,8 @@
 "use client";
 
-import { useRef } from "react";
+import { useRef, useState } from "react";
 import { createProductAction, updateProductAction } from "@/lib/products-actions";
+import { uploadAdminImage } from "@/lib/admin-upload";
 
 type ProductFormProps = {
   mode: "create" | "edit";
@@ -21,12 +22,32 @@ type ProductFormProps = {
 
 export default function ProductForm({ mode, id, initial }: ProductFormProps) {
   const formRef = useRef<HTMLFormElement>(null);
+  const [imageUrl, setImageUrl] = useState(initial?.imageUrl ?? "");
+  const [uploading, setUploading] = useState(false);
+  const [uploadError, setUploadError] = useState("");
 
   async function handleSubmit(formData: FormData) {
+    formData.set("imageUrl", imageUrl);
     if (mode === "create") {
       await createProductAction(formData);
     } else if (id) {
       await updateProductAction(id, formData);
+    }
+  }
+
+  async function handleImageChange(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    setUploadError("");
+    try {
+      const url = await uploadAdminImage(file);
+      setImageUrl(url);
+    } catch (error) {
+      setUploadError(error instanceof Error ? error.message : "Upload failed.");
+    } finally {
+      setUploading(false);
+      event.target.value = "";
     }
   }
 
@@ -111,27 +132,34 @@ export default function ProductForm({ mode, id, initial }: ProductFormProps) {
         </label>
       </div>
 
-      {/* Artwork field submits as artworkUrl */}
-      <div>
-        <label className="block text-xs font-semibold uppercase tracking-[0.14em] text-ink-600">
-          Product image
+      <div className="space-y-2">
+        <label className="block">
+          <span className="text-sm font-medium text-ink-600">Image URL</span>
+          <input
+            name="imageUrl"
+            value={imageUrl}
+            onChange={(event) => setImageUrl(event.target.value)}
+            placeholder="https://… or /products/example.webp"
+            className="mt-1.5 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink-900 focus:border-brand-500 focus:outline-none"
+          />
         </label>
-        <input
-          name="artworkUrl"
-          type="hidden"
-          defaultValue={initial?.imageUrl ?? ""}
-        />
+        <label className="block">
+          <span className="text-sm font-medium text-ink-600">Upload image</span>
+          <input
+            type="file"
+            accept="image/*"
+            onChange={handleImageChange}
+            disabled={uploading}
+            className="mt-1.5 w-full text-sm text-ink-600"
+          />
+        </label>
+        {uploading ? (
+          <p className="text-xs text-ink-600">Uploading image…</p>
+        ) : null}
+        {uploadError ? (
+          <p className="text-xs text-red-600">{uploadError}</p>
+        ) : null}
       </div>
-
-      <label className="block">
-        <span className="text-sm font-medium text-ink-600">Image URL</span>
-        <input
-          name="imageUrl"
-          defaultValue={initial?.imageUrl ?? ""}
-          placeholder="https://… or /products/example.webp"
-          className="mt-1.5 w-full rounded-xl border border-line bg-surface px-4 py-3 text-sm text-ink-900 focus:border-brand-500 focus:outline-none"
-        />
-      </label>
 
       <label className="block">
         <span className="text-sm font-medium text-ink-600">Image alt text</span>

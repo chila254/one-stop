@@ -198,6 +198,20 @@ export default async function AdminApplicationsPage({
                   </form>
                 </div>
                 <div className="flex items-center gap-2">
+                  {application.email ? (
+                    <a
+                      href={`mailto:${application.email}?subject=${encodeURIComponent(
+                        "Your application at One Stop Garments",
+                      )}&body=${encodeURIComponent(
+                        `Hi ${application.name},\n\nThank you for applying${
+                          application.roleTitle ? ` for ${application.roleTitle}` : ""
+                        }. We received your application and will be in touch soon.\n\nBest regards,\nOne Stop Garments`,
+                      )}`}
+                      className="rounded-full border border-line px-3 py-1 text-xs font-semibold text-heading transition-colors hover:border-brand-500"
+                    >
+                      Reply
+                    </a>
+                  ) : null}
                   <form action={updateApplicationStatusAction.bind(null, application.id, "read")}>
                     <button
                       type="submit"
