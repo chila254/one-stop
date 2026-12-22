@@ -4,18 +4,19 @@ import { getPrisma } from "@/lib/prisma";
 export const instant = false;
 
 export default async function AdminDashboardPage() {
-  let counts = { roles: 0, products: 0, inquiries: 0, newInquiries: 0, posts: 0 };
+  let counts = { roles: 0, products: 0, inquiries: 0, newInquiries: 0, posts: 0, applications: 0 };
   let dbError = false;
   try {
     const prisma = getPrisma();
-    const [roles, products, inquiries, newInquiries, posts] = await Promise.all([
+    const [roles, products, inquiries, newInquiries, posts, applications] = await Promise.all([
       prisma.careerOpening.count(),
       prisma.product.count(),
       prisma.inquiry.count(),
       prisma.inquiry.count({ where: { status: "new" } }),
       prisma.blogPost.count(),
+      prisma.jobApplication.count(),
     ]);
-    counts = { roles, products, inquiries, newInquiries, posts };
+    counts = { roles, products, inquiries, newInquiries, posts, applications };
   } catch (error) {
     console.error("Could not load dashboard counts:", error);
     dbError = true;
@@ -27,6 +28,7 @@ export default async function AdminDashboardPage() {
     { label: "Inquiries", value: counts.inquiries, href: "/admin/inquiries" },
     { label: "New inquiries", value: counts.newInquiries, href: "/admin/inquiries" },
     { label: "Blog posts", value: counts.posts, href: "/admin/blog" },
+    { label: "Applications", value: counts.applications, href: "/admin/applications" },
   ];
 
   return (
@@ -85,6 +87,15 @@ export default async function AdminDashboardPage() {
           <h2 className="text-lg font-semibold text-heading">Inquiries</h2>
           <p className="mt-1 text-sm text-ink-600">
             Review quote requests sent from the website.
+          </p>
+        </Link>
+        <Link
+          href="/admin/applications"
+          className="rounded-2xl border border-line bg-card p-5 transition-colors hover:border-brand-500"
+        >
+          <h2 className="text-lg font-semibold text-heading">Applications</h2>
+          <p className="mt-1 text-sm text-ink-600">
+            Review job applications sent from the careers page.
           </p>
         </Link>
         <Link

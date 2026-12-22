@@ -43,6 +43,8 @@ model CareerOpening {
   createdAt      DateTime @default(now())
   updatedAt      DateTime @updatedAt
 
+  applications   JobApplication[]
+
   @@index([published, sortOrder])
 }
 
@@ -97,6 +99,26 @@ model BlogPost {
   updatedAt   DateTime  @updatedAt
 
   @@index([published, publishedAt])
+}
+
+/// A job application sent from the careers page.
+model JobApplication {
+  id              String          @id @default(cuid())
+  name            String
+  email           String?
+  phone           String?
+  roleTitle       String?
+  openingId       String?
+  opening         CareerOpening?  @relation(fields: [openingId], references: [id], onDelete: SetNull)
+  cvUrl           String?
+  cvText          String?
+  coverLetterUrl  String?
+  coverLetterText String?
+  status          String          @default("new")
+  createdAt       DateTime        @default(now())
+  updatedAt       DateTime        @updatedAt
+
+  @@index([status, createdAt])
 }
 
 /// One row (id = 1) holds editable site-wide content.

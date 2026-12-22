@@ -1,7 +1,6 @@
 import type { Metadata } from "next";
-import Link from "next/link";
-import { site } from "@/data/site";
 import { getCareersPageData } from "@/lib/careers";
+import ApplyForm from "@/components/careers/apply-form";
 
 export const metadata: Metadata = {
   title: "Careers | One Stop Garments",
@@ -24,10 +23,6 @@ const reasons = [
     body: "We promote from within and train people who are ready to learn, whether you are starting out or have years on the machines.",
   },
 ];
-
-const whatsappApply = `https://wa.me/${site.phones[0].replace(/\D/g, "")}?text=${encodeURIComponent(
-  "Hello One Stop Garments, I would like to apply for a job.",
-)}`;
 
 export default async function CareersPage() {
   const { content, roles } = await getCareersPageData();
@@ -59,18 +54,10 @@ export default async function CareersPage() {
               </p>
               <div className="mt-8 flex flex-wrap gap-3">
                 <a
-                  href={whatsappApply}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#apply"
                   className="rounded-full bg-accent-500 px-7 py-3.5 text-sm font-semibold text-brand-950 transition-colors hover:bg-accent-400"
                 >
-                  Apply on WhatsApp
-                </a>
-                <a
-                  href={`tel:${site.phones[0].replace(/\s+/g, "")}`}
-                  className="rounded-full border border-white/30 px-7 py-3.5 text-sm font-semibold text-white transition-colors hover:border-white/70 hover:bg-white/10"
-                >
-                  Call {site.phones[0]}
+                  Apply for a role
                 </a>
               </div>
             </div>
@@ -112,18 +99,10 @@ export default async function CareersPage() {
               </p>
               <div className="mt-7 flex flex-wrap justify-center gap-3">
                 <a
-                  href={whatsappApply}
-                  target="_blank"
-                  rel="noopener noreferrer"
+                  href="#apply"
                   className="rounded-full bg-accent-500 px-6 py-3 text-sm font-semibold text-brand-950 transition-colors hover:bg-accent-400"
                 >
-                  Message us on WhatsApp
-                </a>
-                <a
-                  href={`tel:${site.phones[0].replace(/\s+/g, "")}`}
-                  className="rounded-full border border-line px-6 py-3 text-sm font-semibold text-heading transition-colors hover:border-brand-500"
-                >
-                  Call {site.phones[0]}
+                  Apply below
                 </a>
               </div>
             </div>
@@ -200,46 +179,21 @@ export default async function CareersPage() {
         </div>
       </section>
 
-      <section className="bg-surface">
-        <div className="mx-auto max-w-7xl px-5 py-16 sm:px-6 sm:py-20">
-          <div className="grid gap-8 rounded-3xl border border-line bg-card p-6 sm:p-10 lg:grid-cols-2 lg:items-center">
-            <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">
-                How to apply
-              </p>
-              <h2 className="mt-3 text-[clamp(1.7rem,3.4vw,2.5rem)] font-light leading-[1.1] tracking-tight text-heading">
-                Send us a short{" "}
-                <em className="font-serif italic text-accent-500">message.</em>
-              </h2>
-              <p className="mt-4 max-w-md text-sm leading-relaxed text-ink-600">
-                Tell us the role you want, where you have worked before and
-                what machines or skills you bring. You can also visit the
-                workshop during working hours.
-              </p>
-            </div>
-
-            <div className="space-y-4">
-              <a
-                href={whatsappApply}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="block rounded-full bg-accent-500 px-6 py-3.5 text-center text-sm font-semibold text-brand-950 transition-colors hover:bg-accent-400"
-              >
-                Message us on WhatsApp
-              </a>
-              <a
-                href={`tel:${site.phones[0].replace(/\s+/g, "")}`}
-                className="block rounded-full border border-line px-6 py-3.5 text-center text-sm font-semibold text-heading transition-colors hover:border-brand-500"
-              >
-                Call {site.phones[0]}
-              </a>
-              <Link
-                href="/#location"
-                className="block text-center text-sm font-semibold text-brand-700 underline decoration-accent-500 underline-offset-4 hover:text-heading"
-              >
-                Find the workshop on the map →
-              </Link>
-            </div>
+      <section id="apply" className="bg-surface">
+        <div className="mx-auto max-w-3xl px-5 py-16 sm:px-6 sm:py-20">
+          <p className="text-xs font-semibold uppercase tracking-[0.18em] text-brand-600">
+            Apply
+          </p>
+          <h2 className="mt-3 text-[clamp(1.7rem,3.4vw,2.5rem)] font-light leading-[1.1] tracking-tight text-heading">
+            Send us your{" "}
+            <em className="font-serif italic text-accent-500">application.</em>
+          </h2>
+          <p className="mt-4 max-w-xl text-sm leading-relaxed text-ink-600">
+            Tell us the role you want, upload your CV and cover letter, or write
+            them below. Files must be 10 MB or smaller.
+          </p>
+          <div className="mt-8 rounded-3xl border border-line bg-card p-6 sm:p-8">
+            <ApplyForm roles={roles.map((role) => ({ id: role.id, title: role.title }))} />
           </div>
         </div>
       </section>
